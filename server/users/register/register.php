@@ -1,38 +1,50 @@
 <?php
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/auth.php';
 
-function validateEmail($email) {
-    return is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
-}
-function validateUsername($username) {
-    return is_string($username) && preg_match('/^[a-zA-Z0-9_]{3,20}$/', $username) === 1;
-}
+requirePost();
 
-$email = $_POST['email'] ?? '';
-$username = $_POST['username'] ?? '';
-$password = $_POST['password'] ?? '';
+$email = strtolower(trim(getPostText('email')));
+$firstName = trim(getPostText('first_name'));
+$lastName = trim(getPostText('last_name'));
+$password = getPostText('password');
+$role = getPostText('role');
+$captcha = trim(getPostText('captcha'));
 
-if (!is_string($email) || !is_string($username) || !is_string($password)) {
-    http_response_code(400);
-    exit('Les données fournies sont invalides.');
+if (!isValidEmail($email) || !isValidName($firstName) || !isValidName($lastName) || !isValidPassword($password)) {
+    respondError('Les données fournies sont invalides.', 400);
 }
 
-$email = trim($email);
-$username = trim($username);
-
-if (!validateEmail($email) || !validateUsername($username) || $password === '') {
-    http_response_code(400);
-    exit('Les données fournies sont invalides.');
+if (!in_array($role, ['user', 'school', 'enterprise'], true)) {
+    respondError('Le rôle choisi est invalide.', 400);
 }
 
-$hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-$insertinto = $pdo->prepare(
-    'INSERT INTO users (mail, username, password) VALUES (:email, :username, :password)'
+startSession();
+$expectedCaptcha = $_SESSION['captcha'] ?? '';
+unset($_SESSION['captcha']);
+
+if ($captcha === '' || $captcha !== $expectedCaptcha) {
+    respondError('Le captcha est incorrect.', 400);
+}
+
+$statement = $pdo->prepare('SELECT id FROM users WHERE mail = :email');
+$statement->execute(['email' => $email]);
+
+if ($statement->fetch()) {
+    respondError('Cette adresse mail est déjà utilisée.', 409);
+}
+
+$statement = $pdo->prepare(
+    'INSERT INTO users (mail, first_name, last_name, password, role)
+     VALUES (:email, :first_name, :last_name, :password, :role)'
 );
 
-$insertinto->execute([
+$statement->execute([
     'email' => $email,
-    'username' => $username,
-    'password' => $hashedPassword,
+    'first_name' => $firstName,
+    'last_name' => $lastName,
+    'password' => password_hash($password, PASSWORD_DEFAULT),
+    'role' => $role,
 ]);
+
+respond(['message' => 'Compte créé.'], 201);
