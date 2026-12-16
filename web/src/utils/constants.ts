@@ -1,8 +1,8 @@
 export const ROUTES = {
   HOME: '/',
-  CREATE_QUIZ: '/quiz/todo',
-  SHARE_QUIZ: '/share',
-  QUIZ: '/quiz',
+  CREATE_QUIZ: '/create',
+  SHARE_QUIZ: '/share/:token',
+  QUIZ: '/quiz/:token',
   QUIZ_NOT_FOUND: '/408'
 } as const;
 

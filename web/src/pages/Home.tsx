@@ -1,22 +1,14 @@
-import {generatePath, useNavigate} from "react-router";
+import {useNavigate, useOutletContext} from "react-router";
+import Alert from "../components/Alert.tsx";
+import type {ILayoutContext} from "../components/Layout.tsx";
 import Question from "../components/Question.tsx";
-import QuizCard from "../components/QuizCard.tsx";
+import QuizList from "../components/QuizList.tsx";
 import RedButton from "../components/RedButton.tsx";
 import {ROUTES} from "../utils/constants.ts";
 
-const CARD_COLORS = ["red", "purple", "orange"] as const;
-
-const QUIZZES = [
-    {id: "1", name: "temp1", questions: 5, description: "temp1"},
-    {id: "2", name: "temp2", questions: 5, description: "temp2"},
-    {id: "3", name: "temp3", questions: 5, description: "temp3"},
-    {id: "4", name: "temp4", questions: 5, description: "temp4"},
-    {id: "5", name: "temp5", questions: 5, description: "temp5"},
-    {id: "6", name: "temp6", questions: 5, description: "temp6"},
-];
-
 const Home: () => React.JSX.Element = () => {
     const navigate = useNavigate();
+    const {user} = useOutletContext<ILayoutContext>();
 
     return (
         <>
@@ -38,15 +30,8 @@ const Home: () => React.JSX.Element = () => {
                 </div>
             </section>
 
-            <section className={"flex flex-col gap-6"}>
-                <h2 className={"font-bold text-[28px]/9"}>Quiz disponibles</h2>
-                <div className={"grid md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8"}>
-                    {QUIZZES.map((quiz, index) =>
-                        <QuizCard key={quiz.id} name={quiz.name} description={quiz.description} questions={quiz.questions}
-                                  color={CARD_COLORS[index % CARD_COLORS.length]}
-                                  onClick={() => navigate(generatePath(ROUTES.QUIZ, {idtodo: quiz.id}))}/>)}
-                </div>
-            </section>
+            {user && user.role !== "admin" && <QuizList key={user.id} user={user}/>}
+            {user === null && <Alert type="info" name="Tu n'es pas connecté" message="Connecte-toi pour retrouver tes quiz."/>}
         </>
     )
 }
