@@ -5,21 +5,26 @@ require_once __DIR__ . '/../../config/auth.php';
 requireRole($pdo, [Role::ADMIN]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $offset = ($page - 1) * 20;
+
     $users = $pdo->query(
-        'SELECT id, mail, first_name, last_name, role, is_active, created_at
+        "SELECT id, mail, first_name, last_name, role, is_active, created_at
          FROM users
-         ORDER BY id'
+         ORDER BY id
+         LIMIT 20 OFFSET $offset"
     )->fetchAll();
 
     $quizzes = $pdo->query(
-        'SELECT quizzes.id, quizzes.title, quizzes.status, quizzes.is_active, quizzes.created_at,
+        "SELECT quizzes.id, quizzes.title, quizzes.status, quizzes.is_active, quizzes.created_at,
                 quizzes.owner_id, users.first_name, users.last_name
          FROM quizzes
          JOIN users ON users.id = quizzes.owner_id
-         ORDER BY quizzes.id'
+         ORDER BY quizzes.id
+         LIMIT 20 OFFSET $offset"
     )->fetchAll();
 
-    respond(['users' => $users, 'quizzes' => $quizzes]);
+    respond(['users' => $users, 'quizzes' => $quizzes, 'page' => $page]);
 }
 
 requirePost();
