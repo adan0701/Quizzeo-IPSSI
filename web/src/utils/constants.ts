@@ -1,7 +1,7 @@
 export const ROUTES = {
   HOME: '/',
   CREATE_QUIZ: '/quiz/todo',
-  QUIZ: '/quiz/:idtodo',
+  QUIZ: '/quiz',
   QUIZ_NOT_FOUND: '/408'
 } as const;
 
