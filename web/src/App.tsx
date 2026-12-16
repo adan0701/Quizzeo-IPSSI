@@ -6,6 +6,7 @@ import NotFound from "./pages/NotFound.tsx";
 import Home from "./pages/Home.tsx";
 import Quiz from "./pages/Quiz.tsx";
 import QuizNotFound from "./pages/QuizNotFound.tsx";
+import ShareQuiz from "./pages/ShareQuiz.tsx";
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
             <Route path="*" element={<NotFound />} />
             <Route path={ROUTES.QUIZ} element={<Quiz />} />
             <Route path={ROUTES.QUIZ_NOT_FOUND} element={<QuizNotFound />} />
+            <Route path={ROUTES.SHARE_QUIZ} element={<ShareQuiz />} />
           </Route>
         </Routes>
       </BrowserRouter>
