@@ -16,3 +16,44 @@ function requireOwnedQuiz(PDO $pdo, $quizId, $userId) {
     }
     return $quiz;
 }
+
+function requireOpenQuiz($pdo, $token, $userId) {
+    if (!is_string($token)) {
+        respondError('Quiz introuvable.', 404);
+    }
+
+    $statement = $pdo->prepare(
+        'SELECT id, title, status, is_active
+        FROM quizzes 
+        WHERE link_token = :token'
+    );
+    $statement->execute([
+        'token' => $token,
+    ]);
+    $quiz = $statement->fetch();
+
+    if (!$quiz || $quiz['status'] === 'draft') {
+        respondError('Quiz introuvable.', 404);
+    }
+
+    if(!$quiz['is_active'] || $quiz['status'] === 'finished') {
+        respondError('Ce quiz n\'est plus disponible.', 403);
+    }
+
+    $statement = $pdo->prepare(
+        'SELECT id 
+        FROM attempts 
+        WHERE quiz_id = :quiz_id AND user_id = :user_id'
+    );
+    $statement->execute([
+        'quiz_id' => $quiz['id'],
+        'user_id' => $userId,
+    ]);
+    $attempt = $statement->fetch();
+
+    if ($attempt) {
+        respondError('Vous avez déjà répondu à ce quiz.', 409);
+    }
+
+    return $quiz;
+}
