@@ -4,6 +4,7 @@ import { ROUTES } from "./utils/constants.ts";
 import Layout from "./components/Layout.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Home from "./pages/Home.tsx";
+import Quiz from "./pages/Quiz.tsx";
 import QuizNotFound from "./pages/QuizNotFound.tsx";
 import ShareQuiz from "./pages/ShareQuiz.tsx";
 
@@ -15,6 +16,7 @@ function App() {
           <Route element={<Layout />}>
             <Route path={ROUTES.HOME} element={<Home />} />
             <Route path="*" element={<NotFound />} />
+            <Route path={ROUTES.QUIZ} element={<Quiz />} />
             <Route path={ROUTES.QUIZ_NOT_FOUND} element={<QuizNotFound />} />
             <Route path={ROUTES.SHARE_QUIZ} element={<ShareQuiz />} />
           </Route>
