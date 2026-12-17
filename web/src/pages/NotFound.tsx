@@ -1,4 +1,4 @@
-﻿const NotFound: React.FC = () => {
+const NotFound: React.FC = () => {
     return (
         <>
             <h1>Not found</h1>
