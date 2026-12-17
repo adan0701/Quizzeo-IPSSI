@@ -14,10 +14,7 @@ const UserDashboard: () => React.JSX.Element = () => {
 
     const link = "https://lienduquiz";
     const copyLink = async () => {
-        try {
-            await navigator.clipboard.writeText(link);
-        } catch {
-        }
+        await navigator.clipboard.writeText(link);
     };
 
     return (<>
