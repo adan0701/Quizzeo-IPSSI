@@ -115,10 +115,12 @@ UPDATE users SET role = 'admin' WHERE mail = 'adresse@exemple.fr';
 ## Utilisation
 
 1. **Inscris-toi** en choisissant ton rôle : utilisateur, école ou entreprise.
-2. **Crée un quiz** avec un compte école ou entreprise et ajoute ses questions. Le site le lance dès qu'il est enregistré.
-3. **Partage son lien** avec les participants.
-4. **Réponds** avec un compte utilisateur. La note d'un quiz d'école s'affiche dès l'envoi.
-5. **Termine le quiz** pour débloquer ses résultats.
+2. **Crée un quiz** avec un compte école ou entreprise et ajoute ses questions. Il reste en brouillon tant que tu ne l'as pas lancé.
+3. **Lance-le**, puis partage son lien avec les participants.
+4. **Réponds** à toutes les questions avec un compte utilisateur. La note d'un quiz d'école s'affiche dès l'envoi.
+5. **Termine le quiz** depuis « Mes quiz » pour débloquer ses résultats.
+
+Il faut être connecté pour voir le site : un visiteur arrive sur la page de connexion.
 
 Un quiz passe par trois statuts, sans retour en arrière :
 
@@ -170,7 +172,7 @@ Les données sont envoyées en formulaire (`POST`) et les réponses sont en JSON
 |---|---|---|---|
 | `POST` | `/quizzes/create.php` | École, entreprise | Créer un quiz |
 | `GET` | `/quizzes/list.php` | École, entreprise | Lister ses quiz |
-| `GET` | `/quizzes/questions.php` | Propriétaire | Lister les questions d'un quiz |
+| `GET` | `/quizzes/questions.php` | Propriétaire | Voir un quiz et ses questions |
 | `POST` | `/quizzes/questions.php` | Propriétaire | Ajouter une question |
 | `POST` | `/quizzes/status.php` | Propriétaire | Lancer ou terminer un quiz |
 | `GET` | `/quizzes/results.php` | Propriétaire | Voir les résultats |
