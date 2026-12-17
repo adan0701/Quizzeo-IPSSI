@@ -3,7 +3,6 @@ import RedButton from "../components/RedButton.tsx";
 import PurpleButton from "../components/PurpleButton.tsx";
 import { ROUTES } from "../utils/constants.ts";
 import Table from "../components/Table.tsx";
-import { useState } from "react";
 import type { IRedirectState } from "../utils/redirect.ts";
 import type { ILayoutContext } from "../components/Layout.tsx";
 
@@ -13,15 +12,11 @@ const UserDashboard: () => React.JSX.Element = () => {
     const { user } = useOutletContext<ILayoutContext>();
     if (user === null) return <Navigate to={ROUTES.LOGIN} replace state={{ from: location.pathname } satisfies IRedirectState} />;
 
-    const [copyLabel, setCopyLabel] = useState("Copier le lien");
-
     const link = "https://lienduquiz";
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(link);
-            setCopyLabel("Lien copié");
         } catch {
-            setCopyLabel("Copie impossible, sélectionne le lien");
         }
     };
 
