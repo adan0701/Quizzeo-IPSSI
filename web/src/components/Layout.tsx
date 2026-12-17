@@ -1,7 +1,8 @@
 import {useEffect, useState} from "react";
-import {Outlet, useNavigate} from "react-router";
+import {Outlet, useLocation, useNavigate} from "react-router";
 import {ApiError, getProfile, type IUser, logout} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
+import type {IRedirectState} from "../utils/redirect.ts";
 import Alert from "./Alert.tsx";
 import Footer from "./Footer.tsx";
 import Header from "./Header.tsx";
@@ -18,6 +19,9 @@ export interface ILayoutContext {
 
 const Layout: () => React.JSX.Element = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const onAuthPage = location.pathname === ROUTES.LOGIN || location.pathname === ROUTES.SIGNUP;
+    const redirectState: IRedirectState = onAuthPage ? location.state : {from: location.pathname + location.search};
     const [user, setUser] = useState<IUser | null>();
     const [error, setError] = useState("");
 
@@ -54,8 +58,8 @@ const Layout: () => React.JSX.Element = () => {
             <Header links={LINKS}
                     userName={user ? `${user.first_name} ${user.last_name}` : undefined}
                     onLogout={user ? handleLogout : undefined}
-                    onLogin={user === null ? () => navigate(ROUTES.LOGIN) : undefined}
-                    onRegister={user === null ? () => navigate(ROUTES.SIGNUP) : undefined}/>
+                    onLogin={user === null ? () => navigate(ROUTES.LOGIN, {state: redirectState}) : undefined}
+                    onRegister={user === null ? () => navigate(ROUTES.SIGNUP, {state: redirectState}) : undefined}/>
 
             <main className={"grow w-full max-w-360 mx-auto px-5 lg:px-20 py-8 lg:py-16 flex flex-col gap-8 lg:gap-12"}>
                 {error && <Alert type="error" name="Une erreur est survenue" message={error}/>}

@@ -1,14 +1,17 @@
 import {useState} from "react";
-import {Link, Navigate, useNavigate, useOutletContext} from "react-router";
+import {Link, Navigate, useLocation, useNavigate, useOutletContext} from "react-router";
 import Alert from "../components/Alert.tsx";
 import Input from "../components/Input.tsx";
 import type {ILayoutContext} from "../components/Layout.tsx";
 import RedButton from "../components/RedButton.tsx";
 import {type ApiError, login} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
+import {getRedirect} from "../utils/redirect.ts";
 
 const Login: () => React.JSX.Element = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const redirect = getRedirect(location.state);
     const {user, refreshUser} = useOutletContext<ILayoutContext>();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -16,7 +19,7 @@ const Login: () => React.JSX.Element = () => {
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
 
-    if (user) return <Navigate to={ROUTES.HOME} replace/>;
+    if (user) return <Navigate to={redirect} replace/>;
 
     const required = (value: string) => submitted && value.trim() === "" ? "Ce champ est obligatoire." : undefined;
 
@@ -30,7 +33,7 @@ const Login: () => React.JSX.Element = () => {
         try {
             await login(email, password);
             await refreshUser();
-            navigate(ROUTES.HOME);
+            navigate(redirect, {replace: true});
         } catch (e) {
             setError((e as ApiError).message);
             setSending(false);
@@ -54,7 +57,7 @@ const Login: () => React.JSX.Element = () => {
                 </form>
 
                 <p className={"text-base font-normal text-[#5F566F]"}>
-                    Pas encore de compte ? <Link to={ROUTES.SIGNUP} className={"font-semibold text-[#6F559B] underline"}>Crée-en un</Link>
+                    Pas encore de compte ? <Link to={ROUTES.SIGNUP} state={location.state} className={"font-semibold text-[#6F559B] underline"}>Crée-en un</Link>
                 </p>
             </section>
         </div>

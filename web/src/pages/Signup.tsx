@@ -1,5 +1,5 @@
 import {useEffect, useId, useState} from "react";
-import {Link, Navigate, useNavigate, useOutletContext} from "react-router";
+import {Link, Navigate, useLocation, useNavigate, useOutletContext} from "react-router";
 import Alert from "../components/Alert.tsx";
 import type {IconName} from "../components/Icon.tsx";
 import Input from "../components/Input.tsx";
@@ -9,6 +9,7 @@ import RedButton from "../components/RedButton.tsx";
 import RoleCard from "../components/RoleCard.tsx";
 import {type ApiError, getCaptcha, login, register, type Role} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
+import {getRedirect} from "../utils/redirect.ts";
 
 const ROLES: { role: Exclude<Role, "admin">, name: string, detail: string, icon: IconName }[] = [
     {role: "user", name: "Utilisateur", detail: "Je réponds aux quiz qu'on me partage.", icon: "user"},
@@ -18,6 +19,8 @@ const ROLES: { role: Exclude<Role, "admin">, name: string, detail: string, icon:
 
 const Signup: () => React.JSX.Element = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const redirect = getRedirect(location.state);
     const roleGroup = useId();
     const {user, refreshUser} = useOutletContext<ILayoutContext>();
     const [form, setForm] = useState({first_name: "", last_name: "", email: "", password: "", confirmation: "", captcha: ""});
@@ -38,7 +41,7 @@ const Signup: () => React.JSX.Element = () => {
         };
     }, [captchaKey]);
 
-    if (user) return <Navigate to={ROUTES.HOME} replace/>;
+    if (user) return <Navigate to={redirect} replace/>;
 
     const set = (field: keyof typeof form) => (value: string) => setForm({...form, [field]: value});
 
@@ -86,9 +89,9 @@ const Signup: () => React.JSX.Element = () => {
         try {
             await login(form.email, form.password);
             await refreshUser();
-            navigate(ROUTES.HOME);
+            navigate(redirect, {replace: true});
         } catch {
-            navigate(ROUTES.LOGIN);
+            navigate(ROUTES.LOGIN, {state: location.state});
         }
     };
 
@@ -135,7 +138,7 @@ const Signup: () => React.JSX.Element = () => {
                 </form>
 
                 <p className={"text-base font-normal text-[#5F566F]"}>
-                    Déjà un compte ? <Link to={ROUTES.LOGIN} className={"font-semibold text-[#6F559B] underline"}>Connecte-toi</Link>
+                    Déjà un compte ? <Link to={ROUTES.LOGIN} state={location.state} className={"font-semibold text-[#6F559B] underline"}>Connecte-toi</Link>
                 </p>
             </section>
         </div>

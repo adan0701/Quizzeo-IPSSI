@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import Alert from "../components/Alert.tsx";
 import Question from "../components/Question";
 import RedButton from "../components/RedButton";
@@ -7,10 +7,12 @@ import TextArea from "../components/TextArea.tsx";
 import TextButton from "../components/TextButton";
 import { type ApiError, getQuiz, type IPlayQuiz, submitQuiz } from "../utils/api.ts";
 import { ROUTES } from "../utils/constants.ts";
+import type { IRedirectState } from "../utils/redirect.ts";
 import QuizNotFound from "./QuizNotFound.tsx";
 
 const Quiz: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { token = "" } = useParams();
     const [quiz, setQuiz] = useState<IPlayQuiz>();
     const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -34,6 +36,7 @@ const Quiz: React.FC = () => {
     }
 
     if (error?.status === 404) return <QuizNotFound />;
+    if (error?.status === 401) return <Navigate to={ROUTES.LOGIN} replace state={{ from: location.pathname } satisfies IRedirectState} />;
 
     const total = quiz?.questions.reduce((sum, question) => sum + (question.points ?? 0), 0);
 
