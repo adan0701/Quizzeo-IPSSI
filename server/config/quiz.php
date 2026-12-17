@@ -2,7 +2,7 @@
 
 function requireOwnedQuiz(PDO $pdo, $quizId, $userId) {
     $statement = $pdo->prepare(
-        'SELECT id, owner_id, status FROM quizzes WHERE id = :quiz_id'
+        'SELECT id, owner_id, title, status, is_active, link_token FROM quizzes WHERE id = :quiz_id'
     );
     $statement->execute([
         'quiz_id' => $quizId,

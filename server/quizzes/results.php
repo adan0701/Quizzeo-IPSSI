@@ -14,11 +14,11 @@ if($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
     $statement = $pdo->prepare(
-        "SELECT users.first_name, users.last_name, attempts.score
+            "SELECT users.first_name, users.last_name, attempts.score, attempts.created_at AS answered_at
         FROM attempts
         JOIN users ON users.id = attempts.user_id
         WHERE attempts.quiz_id = :quiz_id
-        ORDER BY users.last_name, users.first_name"
+        ORDER BY attempts.score DESC NULLS LAST, users.last_name, users.first_name"
     );
 
     $statement->execute([
@@ -41,7 +41,7 @@ if($_SERVER['REQUEST_METHOD'] === 'GET') {
 
         $totalPoints = (int) $statement->fetchColumn();
 
-        respond(['participants' => $participants, 'total_points' => $totalPoints]);
+        respond(['title' => $quiz['title'], 'participants' => $participants, 'total_points' => $totalPoints]);
     }
 
     $statement = $pdo->prepare(
@@ -72,9 +72,12 @@ if($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
     
     $statement = $pdo->prepare(
-        "SELECT questions.id AS question_id, questions.label AS question_label, answers.free_text
+        "SELECT questions.id AS question_id, questions.label AS question_label, answers.free_text,
+        users.first_name, users.last_name
         FROM answers
         JOIN questions ON questions.id = answers.question_id
+        JOIN attempts ON attempts.id = answers.attempt_id
+        JOIN users ON users.id = attempts.user_id
         WHERE questions.quiz_id = :quiz_id AND answers.free_text IS NOT NULL
         ORDER BY questions.id, answers.attempt_id"
     );
@@ -86,7 +89,7 @@ if($_SERVER['REQUEST_METHOD'] === 'GET') {
     $freeTextAnswers = $statement->fetchAll();
 
 
-    respond(['participants' => $participants, 'choices' => $choices, 'free_answers' => $freeTextAnswers]);
+    respond(['title' => $quiz['title'], 'participants' => $participants, 'choices' => $choices, 'free_answers' => $freeTextAnswers]);
 
 }
 

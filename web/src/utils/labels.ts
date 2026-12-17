@@ -29,3 +29,10 @@ export const formatLastSeen = (date: string | null, now = Date.now()): string =>
     const years = Math.floor(elapsed / (365 * DAY));
     return `Il y a ${years} an${years > 1 ? "s" : ""}`;
 };
+
+const DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", {dateStyle: "long"});
+const TIME_FORMAT = new Intl.DateTimeFormat("fr-FR", {timeStyle: "short"});
+
+export const formatDateTime = (date: string) => `${DATE_FORMAT.format(new Date(date))}, ${TIME_FORMAT.format(new Date(date))}`;
+
+export const formatDate = (date: string) => DATE_FORMAT.format(new Date(date));

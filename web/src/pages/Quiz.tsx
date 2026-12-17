@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {Navigate, useLocation, useNavigate, useOutletContext, useParams} from "react-router";
+import {useNavigate, useOutletContext, useParams} from "react-router";
 import Alert from "../components/Alert.tsx";
 import type {ILayoutContext} from "../components/Layout.tsx";
 import PageTitle from "../components/PageTitle.tsx";
@@ -10,13 +10,11 @@ import TextArea from "../components/TextArea.tsx";
 import TextButton from "../components/TextButton.tsx";
 import {type ApiError, getQuiz, type IPlayQuiz, submitQuiz} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
-import type {IRedirectState} from "../utils/redirect.ts";
 import QuizNotFound from "./QuizNotFound.tsx";
 import QuizUnavailable from "./QuizUnavailable.tsx";
 
 const Quiz: () => React.JSX.Element = () => {
     const navigate = useNavigate();
-    const location = useLocation();
     const {user, refreshUser} = useOutletContext<ILayoutContext>();
     const {token = ""} = useParams();
     const [quiz, setQuiz] = useState<IPlayQuiz>();
@@ -44,9 +42,11 @@ const Quiz: () => React.JSX.Element = () => {
         setSending(false);
     };
 
+    if (user && user.role !== "user") {
+        return <Alert type="info" name="Quiz réservé aux participants" message="Seuls les comptes utilisateur répondent aux quiz."/>;
+    }
     if (error?.status === 404) return <QuizNotFound/>;
     if (error?.status === 403) return <QuizUnavailable/>;
-    if (error?.status === 401 && user === null) return <Navigate to={ROUTES.LOGIN} replace state={{from: location.pathname} satisfies IRedirectState}/>;
 
     const scored = !!quiz?.questions.some((question) => question.points !== null);
     const total = quiz?.questions.reduce((sum, question) => sum + (question.points ?? 0), 0) ?? 0;
@@ -64,7 +64,7 @@ const Quiz: () => React.JSX.Element = () => {
                         <p className={"text-lg font-normal text-[#5F566F]"}>Merci pour votre participation !</p>}
                 </section>
                 <div className={"flex flex-wrap gap-4"}>
-                    <PurpleButton name="Retour au catalogue" onClick={() => navigate(ROUTES.HOME)}/>
+                    <PurpleButton name="Voir mes réponses" onClick={() => navigate(ROUTES.MY_ANSWERS)}/>
                 </div>
             </div>
         )
@@ -76,7 +76,7 @@ const Quiz: () => React.JSX.Element = () => {
 
             {quiz && <>
                 <PageTitle name={quiz.title} description={scored
-                    ? `${count} questions, une seule bonne réponse à chaque fois. Une question laissée vide vaut zéro.`
+                    ? `${count} question${count > 1 ? "s" : ""}, une seule bonne réponse à chaque fois. Une question laissée vide vaut zéro.`
                     : "Votre nom sera visible avec vos réponses."}/>
 
                 {quiz.questions.map((question, index) => {
@@ -105,7 +105,7 @@ const Quiz: () => React.JSX.Element = () => {
             <div className={"flex flex-wrap items-center gap-4"}>
                 {quiz && <RedButton name={sending ? "Envoi..." : scored ? "Voir mon score" : "Envoyer mes réponses"}
                                     disabled={sending} onClick={handleSubmit}/>}
-                {(scored || !quiz) && <TextButton name="Retour au catalogue" onClick={() => navigate(ROUTES.HOME)}/>}
+                {(scored || !quiz) && <TextButton name="Voir mes réponses" onClick={() => navigate(ROUTES.MY_ANSWERS)}/>}
             </div>
         </div>
     )
