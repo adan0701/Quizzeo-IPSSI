@@ -73,4 +73,7 @@ try {
     }
     throw $e;
 }
+
+$_SESSION['password_hash'] = $passwordHash;
+
 respond(['message' => 'Profil mis à jour.']);

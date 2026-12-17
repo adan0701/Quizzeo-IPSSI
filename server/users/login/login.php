@@ -26,5 +26,6 @@ if (!$user['is_active']) {
 startSession();
 session_regenerate_id(true);
 $_SESSION['user_id'] = $user['id'];
+$_SESSION['password_hash'] = $user['password'];
 
 respond(['id' => $user['id'], 'role' => $user['role']]);
