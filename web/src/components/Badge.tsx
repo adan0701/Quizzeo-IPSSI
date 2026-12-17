@@ -17,6 +17,7 @@ const BADGES = {
     "École": {icon: "school", color: PURPLE},
     "Entreprise": {icon: "building", color: PURPLE},
     "Utilisateur": {icon: "user", color: PURPLE},
+    "Administrateur": {icon: "user", color: PURPLE},
 } as const;
 
 interface IProps {

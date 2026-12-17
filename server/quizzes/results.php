@@ -71,6 +71,23 @@ if($_SERVER['REQUEST_METHOD'] === 'GET') {
         
     }
     
-    respond(['participants' => $participants, 'choices' => $choices]);
+    $statement = $pdo->prepare(
+        "SELECT questions.id AS question_id, questions.label AS question_label, answers.free_text
+        FROM answers
+        JOIN questions ON questions.id = answers.question_id
+        WHERE questions.quiz_id = :quiz_id AND answers.free_text IS NOT NULL
+        ORDER BY questions.id, answers.attempt_id"
+    );
+
+    $statement->execute([
+        'quiz_id' => $quizId,
+    ]);
+    
+    $freeTextAnswers = $statement->fetchAll();
+
+
+    respond(['participants' => $participants, 'choices' => $choices, 'free_answers' => $freeTextAnswers]);
 
 }
+
+respondError('Méthode non autorisée.', 405);

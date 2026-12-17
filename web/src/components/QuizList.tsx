@@ -62,10 +62,10 @@ const QuizList: (props: IProps) => React.JSX.Element = (props: IProps) => {
 
     return (
         <section className={"flex flex-col gap-6"}>
-            <h2 className={"font-bold text-[28px]/9"}>{isPlayer ? "Quiz auxquels tu as répondu" : "Tes quiz"}</h2>
+            <h2 className={"font-bold text-[28px]/9"}>{isPlayer ? "Quiz auxquels vous avez répondu" : "Vos quiz"}</h2>
             {!loading && !error && items.length === 0 &&
                 <p className={"text-base font-normal text-[#5F566F]"}>
-                    {isPlayer ? "Ouvre le lien d'un quiz pour y répondre." : "Tu n'as pas encore créé de quiz."}
+                    {isPlayer ? "Ouvrez le lien d'un quiz pour y répondre." : "Vous n'avez pas encore créé de quiz."}
                 </p>}
             <div className={"grid md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8"}>
                 {items.map((quiz, index) => {
