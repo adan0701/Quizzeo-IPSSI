@@ -27,4 +27,7 @@ startSession();
 session_regenerate_id(true);
 $_SESSION['user_id'] = $user['id'];
 
+$statement = $pdo->prepare('UPDATE users SET last_seen_at = now() WHERE id = :id');
+$statement->execute(['id' => $user['id']]);
+
 respond(['id' => $user['id'], 'role' => $user['role']]);

@@ -78,4 +78,31 @@ call player 200 /users/logout/logout.php -X POST >/dev/null
 call player 401 /users/profile/profile.php >/dev/null
 echo "ok - deconnexion"
 
+if [ -n "${DB_HOST:-}" ] && command -v psql >/dev/null; then
+    signup admin user
+    psql -h "$DB_HOST" -p "${DB_PORT:-5432}" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -q \
+        -c "UPDATE users SET role = 'admin' WHERE mail = 'admin-$RUN@smoke.test'"
+    call player 200 /users/login/login.php --data-urlencode "email=player-$RUN@smoke.test" --data-urlencode "password=$PASSWORD" >/dev/null
+    call player 403 '/users/admin/admin-manager.php?page=1' >/dev/null
+    echo "ok - un utilisateur n'a pas acces a l'administration"
+
+    ADMIN=$(call admin 200 '/users/admin/admin-manager.php?page=1')
+    expect "statistiques admin" "$(jq -c '[.stats.users_count >= 3, .stats.online_count >= 1, .stats.quizzes_count >= 1]' <<<"$ADMIN")" "[true,true,true]"
+    expect "reponses du quiz" "$(jq -r --arg id "$QUIZ_ID" '.quizzes[] | select((.id | tostring) == $id) | .attempts_count' <<<"$ADMIN")" 1
+    expect "derniere connexion enregistree" "$(jq -r --arg mail "player-$RUN@smoke.test" '.users[] | select(.mail == $mail) | .last_seen_at != null' <<<"$ADMIN")" true
+    PLAYER_ID=$(jq -r --arg mail "player-$RUN@smoke.test" '.users[] | select(.mail == $mail) | .id' <<<"$ADMIN")
+    ADMIN_ID=$(jq -r '.users[] | select(.role == "admin") | .id' <<<"$ADMIN")
+
+    call admin 404 /users/admin/admin-manager.php -d type=user -d "id=$ADMIN_ID" -d is_active=false >/dev/null
+    echo "ok - l'admin ne peut pas etre desactive"
+    call admin 200 /users/admin/admin-manager.php -d type=user -d "id=$PLAYER_ID" -d is_active=false >/dev/null
+    call player 403 /users/login/login.php --data-urlencode "email=player-$RUN@smoke.test" --data-urlencode "password=$PASSWORD" >/dev/null
+    call admin 200 /users/admin/admin-manager.php -d type=user -d "id=$PLAYER_ID" -d is_active=true >/dev/null
+    call player 200 /users/login/login.php --data-urlencode "email=player-$RUN@smoke.test" --data-urlencode "password=$PASSWORD" >/dev/null
+    echo "ok - desactiver puis reactiver un compte"
+
+    call admin 200 /users/admin/admin-manager.php -d type=quiz -d "id=$QUIZ_ID" -d is_active=false >/dev/null
+    expect "quiz desactive" "$(call admin 200 '/users/admin/admin-manager.php?page=1' | jq -r --arg id "$QUIZ_ID" '.quizzes[] | select((.id | tostring) == $id) | .is_active')" false
+fi
+
 echo "Tous les tests sont passes."
