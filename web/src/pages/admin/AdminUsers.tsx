@@ -14,7 +14,7 @@ const AdminUsers: () => React.JSX.Element = () => {
 
     return (
         <>
-            <PageTitle name="Utilisateurs" description="Active ou désactive un compte. Un compte désactivé ne peut plus se connecter."/>
+            <PageTitle name="Utilisateurs" description="Activez ou désactivez un compte. Un compte désactivé ne peut plus se connecter."/>
 
             {stats &&
                 <section className={"grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6"}>

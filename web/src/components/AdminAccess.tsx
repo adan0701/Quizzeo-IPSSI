@@ -16,7 +16,7 @@ interface IProps {
 
 const TEXTS = {
     user: {
-        message: "Cette personne ne pourra plus se connecter. Tu pourras réactiver son compte à tout moment.",
+        message: "Cette personne ne pourra plus se connecter. Vous pourrez réactiver son compte à tout moment.",
         confirm: "Désactiver le compte",
     },
     quiz: {
