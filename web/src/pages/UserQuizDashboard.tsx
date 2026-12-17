@@ -3,11 +3,13 @@ import RedButton from "../components/RedButton.tsx";
 import PurpleButton from "../components/PurpleButton.tsx";
 import { ROUTES } from "../utils/constants.ts";
 import Table from "../components/Table.tsx";
+import { useState } from "react";
 
 const UserQuizDashboard: () => React.JSX.Element = () => {
     const navigate = useNavigate();
     const [copyLabel, setCopyLabel] = useState("Copier le lien");
 
+    const link = "https://lienduquiz";
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(link);
@@ -35,7 +37,6 @@ const UserQuizDashboard: () => React.JSX.Element = () => {
         </section>
     </>)
 }
-
 
 
 export default UserQuizDashboard;
