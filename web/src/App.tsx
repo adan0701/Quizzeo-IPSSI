@@ -14,7 +14,7 @@ import ScoreHistory from "./pages/ScoreHistory.tsx";
 import AdminGuard from "./components/AdminGuard.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminQuizzes from "./pages/admin/AdminQuizzes.tsx";
-
+import SchoolNotes from "./pages/SchoolNotes.tsx";
 function App() {
   return (
     <Suspense fallback={<NotFound />}>
@@ -34,6 +34,7 @@ function App() {
               <Route path={ROUTES.ADMIN_USERS} element={<AdminUsers />} />
               <Route path={ROUTES.ADMIN_QUIZZES} element={<AdminQuizzes />} />
             </Route>
+            <Route path={ROUTES.SCHOOL_NOTES} element={<SchoolNotes />} />
           </Route>
         </Routes>
       </BrowserRouter>
