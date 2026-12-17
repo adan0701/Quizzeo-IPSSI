@@ -17,6 +17,7 @@ import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminQuizzes from "./pages/admin/AdminQuizzes.tsx";
 import SchoolNotes from "./pages/SchoolNotes.tsx";
 import DeactivatedQuiz from "./pages/DeactivatedQuiz.tsx";
+import EnterpriseDashboard from "./pages/EnterpriseDashboard.tsx";
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
             <Route path={ROUTES.SCORE_HISTORY} element={<ScoreHistory />} />
             <Route path={ROUTES.DASHBOARD_QUIZ} element={<UserDashboard />} />
             <Route path={ROUTES.DEACTIVATED_QUIZ} element={<DeactivatedQuiz />} />
+            <Route path={ROUTES.ENTERPRISE_DASHBOARD} element={<EnterpriseDashboard />} />
             <Route element={<AdminGuard />}>
               <Route path={ROUTES.ADMIN_USERS} element={<AdminUsers />} />
               <Route path={ROUTES.ADMIN_QUIZZES} element={<AdminQuizzes />} />
