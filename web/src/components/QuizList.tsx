@@ -49,12 +49,14 @@ const QuizList: (props: IProps) => React.JSX.Element = (props: IProps) => {
     const [page, setPage] = useState(1);
     const [pages, setPages] = useState<Record<number, IItem[]>>({});
     const [error, setError] = useState("");
+    // incrémenté par "Réessayer" pour relancer le chargement de la page en échec
+    const [retry, setRetry] = useState(0);
 
     useEffect(() => {
         loadPage(isPlayer, page)
             .then((items) => setPages((current) => ({...current, [page]: items})))
             .catch((e: ApiError) => setError(e.message));
-    }, [isPlayer, page]);
+    }, [isPlayer, page, retry]);
 
     const items = Object.values(pages).flat();
     const loading = !pages[page] && !error;
@@ -62,7 +64,6 @@ const QuizList: (props: IProps) => React.JSX.Element = (props: IProps) => {
     return (
         <section className={"flex flex-col gap-6"}>
             <h2 className={"font-bold text-[28px]/9"}>{isPlayer ? "Quiz auxquels tu as répondu" : "Tes quiz"}</h2>
-            {error && <Alert type="error" name="Impossible de charger les quiz" message={error}/>}
             {!loading && !error && items.length === 0 &&
                 <p className={"text-base font-normal text-[#5F566F]"}>
                     {isPlayer ? "Ouvre le lien d'un quiz pour y répondre." : "Tu n'as pas encore créé de quiz."}
@@ -75,6 +76,14 @@ const QuizList: (props: IProps) => React.JSX.Element = (props: IProps) => {
                                      onShare={token ? () => navigate(generatePath(ROUTES.SHARE_QUIZ, {token})) : undefined}/>
                 })}
             </div>
+            {error && <Alert type="error" name="Impossible de charger les quiz" message={error}/>}
+            {error &&
+                <div className={"flex justify-center"}>
+                    <PurpleButton name="Réessayer" onClick={() => {
+                        setError("");
+                        setRetry(retry + 1);
+                    }}/>
+                </div>}
             {loading && <p role="status" className={"text-base font-normal text-[#5F566F]"}>Chargement...</p>}
             {pages[page]?.length === PAGE_SIZE &&
                 <div className={"flex justify-center"}>

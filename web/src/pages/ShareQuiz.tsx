@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { generatePath, useNavigate, useParams } from "react-router";
 import RedButton from "../components/RedButton.tsx";
-import PurpleButton from "../components/PurpleButton.tsx";
 import { ROUTES } from "../utils/constants.ts";
 import TextButton from "../components/TextButton.tsx";
 import TextArea from "../components/TextArea.tsx";
@@ -10,8 +9,7 @@ const ShareQuiz: () => React.JSX.Element = () => {
     const navigate = useNavigate();
     const { token = "" } = useParams();
     const [copyLabel, setCopyLabel] = useState("Copier le lien");
-    const path = generatePath(ROUTES.QUIZ, { token });
-    const link = window.location.origin + path;
+    const link = window.location.origin + generatePath(ROUTES.QUIZ, { token });
 
     const copyLink = async () => {
         try {
@@ -32,7 +30,6 @@ const ShareQuiz: () => React.JSX.Element = () => {
                     <TextArea label="Lien du quiz" value={link} onChange={() => { }} />
                 <div className="flex flex-wrap items-center gap-3 mt-6">
                     <RedButton name={copyLabel} onClick={copyLink} icon={"chevronDown"} />
-                    <PurpleButton name="Ouvrir le quiz" onClick={() => navigate(path)} />     
                     <TextButton name="Voir le catalogue" onClick={() => navigate(ROUTES.HOME)} />
                 </div>
             </section>
