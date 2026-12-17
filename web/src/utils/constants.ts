@@ -7,6 +7,7 @@ export const ROUTES = {
   QUIZ: '/quiz/:token',
   QUIZ_NOT_FOUND: '/408',
   SCORE_HISTORY: '/score-history',
+  DASHBOARD_QUIZ: '/dashboard',
   ADMIN_USERS: '/admin/users',
   ADMIN_QUIZZES: '/admin/quizzes',
 } as const;
