@@ -58,12 +58,19 @@ $statement = $pdo->prepare(
      WHERE id = :id'
 );
 
-$statement->execute([
-    'email' => $email,
-    'first_name' => $firstName,
-    'last_name' => $lastName,
-    'password' => $passwordHash,
-    'id' => $user['id'],
-]);
 
+try {
+    $statement->execute([
+        'email' => $email,
+        'first_name' => $firstName,
+        'last_name' => $lastName,
+        'password' => $passwordHash,
+        'id' => $user['id'],
+    ]);
+} catch (PDOException $e) {
+    if ($e->getCode() === '23505') {
+        respondError('Cette adresse mail est déjà utilisée.', 409);
+    }
+    throw $e;
+}
 respond(['message' => 'Profil mis à jour.']);
