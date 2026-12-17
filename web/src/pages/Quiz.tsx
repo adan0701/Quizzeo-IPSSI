@@ -1,21 +1,24 @@
-import { useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
+import {useEffect, useState} from "react";
+import {Navigate, useLocation, useNavigate, useOutletContext, useParams} from "react-router";
 import Alert from "../components/Alert.tsx";
-import type { ILayoutContext } from "../components/Layout.tsx";
-import Question from "../components/Question";
-import RedButton from "../components/RedButton";
+import type {ILayoutContext} from "../components/Layout.tsx";
+import PageTitle from "../components/PageTitle.tsx";
+import PurpleButton from "../components/PurpleButton.tsx";
+import Question from "../components/Question.tsx";
+import RedButton from "../components/RedButton.tsx";
 import TextArea from "../components/TextArea.tsx";
-import TextButton from "../components/TextButton";
-import { type ApiError, getQuiz, type IPlayQuiz, submitQuiz } from "../utils/api.ts";
-import { ROUTES } from "../utils/constants.ts";
-import type { IRedirectState } from "../utils/redirect.ts";
+import TextButton from "../components/TextButton.tsx";
+import {type ApiError, getQuiz, type IPlayQuiz, submitQuiz} from "../utils/api.ts";
+import {ROUTES} from "../utils/constants.ts";
+import type {IRedirectState} from "../utils/redirect.ts";
 import QuizNotFound from "./QuizNotFound.tsx";
+import QuizUnavailable from "./QuizUnavailable.tsx";
 
-const Quiz: React.FC = () => {
+const Quiz: () => React.JSX.Element = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user, refreshUser } = useOutletContext<ILayoutContext>();
-    const { token = "" } = useParams();
+    const {user, refreshUser} = useOutletContext<ILayoutContext>();
+    const {token = ""} = useParams();
     const [quiz, setQuiz] = useState<IPlayQuiz>();
     const [answers, setAnswers] = useState<Record<number, string>>({});
     const [result, setResult] = useState<{ score: number | null }>();
@@ -29,7 +32,7 @@ const Quiz: React.FC = () => {
         });
     }, [token, refreshUser]);
 
-    async function handleSubmit() {
+    const handleSubmit = async () => {
         setSending(true);
         setError(undefined);
         try {
@@ -39,50 +42,73 @@ const Quiz: React.FC = () => {
             if ((e as ApiError).status === 401) refreshUser();
         }
         setSending(false);
+    };
+
+    if (error?.status === 404) return <QuizNotFound/>;
+    if (error?.status === 403) return <QuizUnavailable/>;
+    if (error?.status === 401 && user === null) return <Navigate to={ROUTES.LOGIN} replace state={{from: location.pathname} satisfies IRedirectState}/>;
+
+    const scored = !!quiz?.questions.some((question) => question.points !== null);
+    const total = quiz?.questions.reduce((sum, question) => sum + (question.points ?? 0), 0) ?? 0;
+    const count = quiz?.questions.length ?? 0;
+
+    if (quiz && result) {
+        return (
+            <div className={"w-full max-w-200 mx-auto flex flex-col gap-6"}>
+                <section className={"w-full p-8 flex flex-col items-center gap-2 text-center bg-white border-2 border-[#8C73B4] rounded-[20px] shadow-[6px_6px_0_#DBD5E8]"}>
+                    <p className={"text-base text-[#6F559B]"}>{quiz.title}</p>
+                    {result.score === null
+                        ? <p className={"font-bold text-[40px]/12"}>Réponses envoyées</p>
+                        : <p className={"font-bold text-[56px]/16 lg:text-[72px]/20"}>{result.score} / {total}</p>}
+                    {result.score === null &&
+                        <p className={"text-lg font-normal text-[#5F566F]"}>Merci pour votre participation !</p>}
+                </section>
+                <div className={"flex flex-wrap gap-4"}>
+                    <PurpleButton name="Retour au catalogue" onClick={() => navigate(ROUTES.HOME)}/>
+                </div>
+            </div>
+        )
     }
 
-    if (error?.status === 404) return <QuizNotFound />;
-    if (error?.status === 401 && user === null) return <Navigate to={ROUTES.LOGIN} replace state={{ from: location.pathname } satisfies IRedirectState} />;
-
-    const total = quiz?.questions.reduce((sum, question) => sum + (question.points ?? 0), 0);
-
     return (
-        <div className={"flex flex-col gap-6 w-full max-w-3xl mx-auto px-4 py-6"}>
-            {!quiz && !error && <p role="status">Chargement...</p>}
-            {quiz && <h1>{quiz.title}</h1>}
+        <div className={"w-full max-w-200 mx-auto flex flex-col gap-6"}>
+            {!quiz && !error && <p role="status" className={"text-base font-normal text-[#5F566F]"}>Chargement...</p>}
 
-            {quiz && !result && <>
-                <p className={"text-lg font-normal text-[#5F566F]"}>Réponds à toutes les questions pour envoyer tes réponses.</p>
+            {quiz && <>
+                <PageTitle name={quiz.title} description={scored
+                    ? `${count} questions, une seule bonne réponse à chaque fois. Une question laissée vide vaut zéro.`
+                    : "Votre nom sera visible avec vos réponses."}/>
+
                 {quiz.questions.map((question, index) => {
                     const answer = answers[question.id] ?? "";
-                    const setAnswer = (value: string) => setAnswers({ ...answers, [question.id]: value });
+                    const setAnswer = (value: string) => setAnswers({...answers, [question.id]: value});
 
                     if (question.type === "free") {
                         return (
-                            <div key={question.id} className={"w-full p-6 flex flex-col gap-4 bg-white border border-[#E5E1ED] rounded-[20px]"}>
-                                <p className={"text-sm text-[#6F559B]"}>Question {index + 1} sur {quiz.questions.length}</p>
-                                <TextArea label={question.label} value={answer} onChange={setAnswer} />
-                            </div>
+                            <section key={question.id} className={"w-full p-6 flex flex-col gap-4 bg-white border border-[#E5E1ED] rounded-[20px]"}>
+                                <p className={"text-sm text-[#6F559B]"}>Question {index + 1} sur {count}</p>
+                                <h2 className={"text-xl text-[#231A35]"}>{question.label}</h2>
+                                <TextArea label="Votre réponse" value={answer} onChange={setAnswer}/>
+                            </section>
                         );
                     }
 
                     const choice = question.choices.findIndex((c) => String(c.id) === answer);
-                    return <Question key={question.id} name={question.label} number={index + 1} total={quiz.questions.length}
-                        choices={question.choices.map((c) => c.label)} answer={choice === -1 ? null : choice}
-                        onChange={(i) => setAnswer(String(question.choices[i].id))} />;
+                    return <Question key={question.id} name={question.label} number={index + 1} total={count}
+                                     choices={question.choices.map((c) => c.label)} answer={choice === -1 ? null : choice}
+                                     onChange={(i) => setAnswer(String(question.choices[i].id))}/>;
                 })}
             </>}
 
-            {error && <Alert type="error" name={quiz ? "Réponses non envoyées" : "Impossible d'ouvrir ce quiz"} message={error.message} />}
-            {result && <Alert type="success" name="Réponses envoyées"
-                message={result.score === null ? "Merci pour ta participation !" : `Ton score : ${result.score} sur ${total}`} />}
+            {error && <Alert type="error" name={quiz ? "Réponses non envoyées" : "Impossible d'ouvrir ce quiz"} message={error.message}/>}
 
-            <div className={"flex flex-wrap gap-4"}>
-                {quiz && !result && <RedButton name={sending ? "Envoi..." : "Envoyer mes réponses"} disabled={sending} onClick={handleSubmit} />}
-                <TextButton name={"Retour au catalogue"} onClick={() => navigate(ROUTES.HOME)} />
+            <div className={"flex flex-wrap items-center gap-4"}>
+                {quiz && <RedButton name={sending ? "Envoi..." : scored ? "Voir mon score" : "Envoyer mes réponses"}
+                                    disabled={sending} onClick={handleSubmit}/>}
+                {(scored || !quiz) && <TextButton name="Retour au catalogue" onClick={() => navigate(ROUTES.HOME)}/>}
             </div>
         </div>
     )
 }
 
-export default Quiz;
+export default Quiz

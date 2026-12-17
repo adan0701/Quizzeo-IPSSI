@@ -138,3 +138,17 @@ export const getAdminData = (page: number) => request<IAdminData>(`/users/admin/
 
 export const setAccess = (type: "user" | "quiz", id: number, isActive: boolean) =>
     request<{ message: string }>("/users/admin/admin-manager.php", {type, id: String(id), is_active: String(isActive)});
+
+export const createQuiz = (title: string) => request<{ id: number }>("/quizzes/create.php", {title});
+
+export const addQuestion = (quizId: number, label: string, choices: string[], correct: number | null) =>
+    request<{ id: number }>("/quizzes/questions.php", {
+        quiz_id: String(quizId),
+        label,
+        type: "qcm",
+        ...Object.fromEntries(choices.map((choice, index) => [`choices[${index}]`, choice])),
+        ...(correct === null ? {} : {points: "1", correct_choice: String(correct)}),
+    });
+
+export const setQuizStatus = (quizId: number, status: Exclude<QuizStatus, "draft">) =>
+    request<{ status: QuizStatus }>("/quizzes/status.php", {quiz_id: String(quizId), status});
