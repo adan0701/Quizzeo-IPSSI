@@ -10,6 +10,7 @@ export const ROUTES = {
   DASHBOARD_QUIZ: '/dashboard',
   ADMIN_USERS: '/admin/users',
   ADMIN_QUIZZES: '/admin/quizzes',
+  SCHOOL_NOTES: '/notes',
   DEACTIVATED_QUIZ: '/deactivated',
 } as const;
 

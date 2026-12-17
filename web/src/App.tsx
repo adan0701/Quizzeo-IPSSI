@@ -15,6 +15,7 @@ import UserDashboard from "./pages/UserDashboard.tsx";
 import AdminGuard from "./components/AdminGuard.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminQuizzes from "./pages/admin/AdminQuizzes.tsx";
+import SchoolNotes from "./pages/SchoolNotes.tsx";
 import DeactivatedQuiz from "./pages/DeactivatedQuiz.tsx";
 
 function App() {
@@ -38,6 +39,7 @@ function App() {
               <Route path={ROUTES.ADMIN_USERS} element={<AdminUsers />} />
               <Route path={ROUTES.ADMIN_QUIZZES} element={<AdminQuizzes />} />
             </Route>
+            <Route path={ROUTES.SCHOOL_NOTES} element={<SchoolNotes />} />
           </Route>
         </Routes>
       </BrowserRouter>
