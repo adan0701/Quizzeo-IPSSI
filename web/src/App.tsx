@@ -11,6 +11,7 @@ import QuizNotFound from "./pages/QuizNotFound.tsx";
 import ShareQuiz from "./pages/ShareQuiz.tsx";
 import CreateQuiz from "./pages/CreateQuiz.tsx";
 import ScoreHistory from "./pages/ScoreHistory.tsx";
+import UserDashboard from "./pages/UserDashboard.tsx";
 import AdminGuard from "./components/AdminGuard.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminQuizzes from "./pages/admin/AdminQuizzes.tsx";
@@ -30,6 +31,7 @@ function App() {
             <Route path={ROUTES.SHARE_QUIZ} element={<ShareQuiz />} />
             <Route path={ROUTES.CREATE_QUIZ} element={<CreateQuiz />} />
             <Route path={ROUTES.SCORE_HISTORY} element={<ScoreHistory />} />
+            <Route path={ROUTES.DASHBOARD_QUIZ} element={<UserDashboard />} />
             <Route element={<AdminGuard />}>
               <Route path={ROUTES.ADMIN_USERS} element={<AdminUsers />} />
               <Route path={ROUTES.ADMIN_QUIZZES} element={<AdminQuizzes />} />
