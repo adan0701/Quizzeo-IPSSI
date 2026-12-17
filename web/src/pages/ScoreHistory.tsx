@@ -36,7 +36,7 @@ const History: () => React.JSX.Element = () => {
                 <Table columns={["Quiz", "Score", "Date"]} rows={quizzes.map((quiz) =>
                     [quiz.title, formatScore(quiz.score), DATE_FORMAT.format(new Date(quiz.answered_at))])}/>}
             <AdminListFooter error={error} loading={loading} hasMore={pages[page]?.length === PAGE_SIZE}
-                             empty={quizzes.length === 0} emptyText="Tu n'as encore répondu à aucun quiz."
+                             empty={quizzes.length === 0} emptyText="Vous n'avez encore répondu à aucun quiz."
                              onRetry={() => {
                                  setError("");
                                  setRetry(retry + 1);
@@ -56,7 +56,7 @@ const ScoreHistory: () => React.JSX.Element = () => {
     return (
         <>
             <section className={"flex flex-wrap items-center justify-between gap-6"}>
-                <PageTitle name="Historique des scores" description="Tes dernières tentatives, de la plus récente à la plus ancienne."/>
+                <PageTitle name="Historique des scores" description="Vos dernières tentatives, de la plus récente à la plus ancienne."/>
                 <PurpleButton name="Retour au catalogue" onClick={() => navigate(ROUTES.HOME)}/>
             </section>
             {user && user.role !== "user" &&

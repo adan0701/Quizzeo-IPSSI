@@ -24,9 +24,9 @@ interface IQuestionErrors {
 const emptyQuestion = (): IQuestion => ({name: "", choices: Array(CHOICE_COUNT).fill(""), correct: null});
 
 const checkQuestion = (question: IQuestion, scored: boolean): IQuestionErrors => ({
-    name: question.name.trim() ? undefined : "Écris l'énoncé de la question.",
-    choices: question.choices.map((choice) => choice.trim() ? undefined : "Écris ce choix."),
-    correct: scored && question.correct === null ? "Coche la bonne réponse." : undefined,
+    name: question.name.trim() ? undefined : "Écrivez l'énoncé de la question.",
+    choices: question.choices.map((choice) => choice.trim() ? undefined : "Écrivez ce choix."),
+    correct: scored && question.correct === null ? "Cochez la bonne réponse." : undefined,
 });
 
 const saveQuiz = async (title: string, questions: IQuestion[], scored: boolean): Promise<string> => {
@@ -37,7 +37,7 @@ const saveQuiz = async (title: string, questions: IQuestion[], scored: boolean):
     await setQuizStatus(id, "launched");
     const {quizzes} = await getOwnedQuizzes(1);
     const token = quizzes.find((quiz) => quiz.id === id)?.link_token;
-    if (!token) throw new ApiError("Le quiz est enregistré, mais son lien est introuvable. Retrouve-le sur l'accueil.", 0);
+    if (!token) throw new ApiError("Le quiz est enregistré, mais son lien est introuvable. Retrouvez-le sur l'accueil.", 0);
     return token;
 };
 
@@ -67,8 +67,8 @@ const CreateQuiz: () => React.JSX.Element = () => {
     const scored = user?.role !== "enterprise";
 
     const errors = {
-        title: title.trim() ? undefined : "Écris un titre.",
-        description: description.trim() ? undefined : "Écris une courte description.",
+        title: title.trim() ? undefined : "Écrivez un titre.",
+        description: description.trim() ? undefined : "Écrivez une courte description.",
         questions: questions.map((question) => checkQuestion(question, scored)),
     };
 
@@ -103,14 +103,14 @@ const CreateQuiz: () => React.JSX.Element = () => {
 
     return (
         <div className={"w-full max-w-200 mx-auto flex flex-col gap-6"}>
-            <PageTitle name="Créer un quiz" description="Remplis le titre, la description et les cinq questions. Tous les champs sont obligatoires."/>
+            <PageTitle name="Créer un quiz" description="Remplissez le titre, la description et les cinq questions. Tous les champs sont obligatoires."/>
 
             {user && !canCreate &&
                 <Alert type="info" name="Création réservée" message="Seuls les comptes école et entreprise peuvent créer un quiz."/>}
 
             {submitted && invalid.length > 0 &&
                 <Alert type="error" name="Le quiz n'est pas enregistré"
-                       message={`Corrige ${joinList(invalid)}. Tes autres réponses sont conservées.`}/>}
+                       message={`Corrigez ${joinList(invalid)}. Vos autres réponses sont conservées.`}/>}
 
             {saveError && <Alert type="error" name="Le quiz n'est pas enregistré" message={saveError}/>}
 

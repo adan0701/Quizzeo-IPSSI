@@ -44,8 +44,8 @@ const Login: () => React.JSX.Element = () => {
     return (
         <div className={"w-full max-w-130 mx-auto flex flex-col gap-6"}>
             {error?.status === 403 &&
-                <Alert type="error" name="Ton compte est désactivé"
-                       message="L'administrateur a bloqué l'accès à ce compte. Contacte-le pour le réactiver."/>}
+                <Alert type="error" name="Votre compte est désactivé"
+                       message="L'administrateur a bloqué l'accès à ce compte. Contactez-le pour le réactiver."/>}
             {error && error.status !== 403 && <Alert type="error" name="Connexion impossible" message={error.message}/>}
 
             <section className={"w-full p-6 lg:p-10 flex flex-col gap-6 bg-white border-2 border-[#8C73B4] rounded-[20px] shadow-[6px_6px_0_#DBD5E8]"}>

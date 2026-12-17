@@ -1,12 +1,12 @@
 const STATES = {
     correct: {
-        mention: "Ta réponse",
+        mention: "Votre réponse",
         box: "bg-[#EDF9F2] border-[#2FA866] inset-ring inset-ring-[#2FA866]",
         radio: "border-[#17693C] checked:bg-[#17693C]",
         text: "text-[#17693C]",
     },
     wrong: {
-        mention: "Ta réponse",
+        mention: "Votre réponse",
         box: "bg-[#FEF1F1] border-[#F05A5B] inset-ring inset-ring-[#F05A5B]",
         radio: "border-[#AF2429] checked:bg-[#AF2429]",
         text: "text-[#AF2429]",

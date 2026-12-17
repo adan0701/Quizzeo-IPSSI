@@ -61,7 +61,7 @@ const Quiz: () => React.JSX.Element = () => {
                         ? <p className={"font-bold text-[40px]/12"}>Réponses envoyées</p>
                         : <p className={"font-bold text-[56px]/16 lg:text-[72px]/20"}>{result.score} / {total}</p>}
                     {result.score === null &&
-                        <p className={"text-lg font-normal text-[#5F566F]"}>Merci pour ta participation !</p>}
+                        <p className={"text-lg font-normal text-[#5F566F]"}>Merci pour votre participation !</p>}
                 </section>
                 <div className={"flex flex-wrap gap-4"}>
                     <PurpleButton name="Retour au catalogue" onClick={() => navigate(ROUTES.HOME)}/>
@@ -77,7 +77,7 @@ const Quiz: () => React.JSX.Element = () => {
             {quiz && <>
                 <PageTitle name={quiz.title} description={scored
                     ? `${count} questions, une seule bonne réponse à chaque fois. Une question laissée vide vaut zéro.`
-                    : "Ton nom sera visible avec tes réponses."}/>
+                    : "Votre nom sera visible avec vos réponses."}/>
 
                 {quiz.questions.map((question, index) => {
                     const answer = answers[question.id] ?? "";
@@ -88,7 +88,7 @@ const Quiz: () => React.JSX.Element = () => {
                             <section key={question.id} className={"w-full p-6 flex flex-col gap-4 bg-white border border-[#E5E1ED] rounded-[20px]"}>
                                 <p className={"text-sm text-[#6F559B]"}>Question {index + 1} sur {count}</p>
                                 <h2 className={"text-xl text-[#231A35]"}>{question.label}</h2>
-                                <TextArea label="Ta réponse" value={answer} onChange={setAnswer}/>
+                                <TextArea label="Votre réponse" value={answer} onChange={setAnswer}/>
                             </section>
                         );
                     }

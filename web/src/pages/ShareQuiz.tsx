@@ -19,17 +19,17 @@ const ShareQuiz: () => React.JSX.Element = () => {
             await navigator.clipboard.writeText(link);
             setCopyLabel("Lien copié");
         } catch {
-            setCopyLabel("Copie impossible, sélectionne le lien");
+            setCopyLabel("Copie impossible, sélectionnez le lien");
         }
     };
 
     return (
         <div className={"w-full max-w-200 mx-auto flex flex-col gap-6"}>
-            {saved && <Alert type="success" name="Ton quiz est enregistré" message="Il est aussi visible dans le catalogue."/>}
+            {saved && <Alert type="success" name="Votre quiz est enregistré" message="Il est aussi visible dans le catalogue."/>}
 
             <section className={"w-full p-6 lg:p-10 flex flex-col gap-6 bg-white border-2 border-[#F05A5B] rounded-[20px] shadow-[6px_6px_0_#FACDCD]"}>
                 <div className={"flex flex-col gap-2"}>
-                    <h1 className={"font-bold text-[28px]/10 lg:text-[40px]/12"}>Partage ton quiz</h1>
+                    <h1 className={"font-bold text-[28px]/10 lg:text-[40px]/12"}>Partagez votre quiz</h1>
                     <p className={"text-lg font-normal text-[#5F566F]"}>Toute personne qui a ce lien peut y répondre.</p>
                 </div>
                 <Input label="Lien du quiz" value={link} readOnly/>

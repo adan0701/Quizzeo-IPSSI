@@ -32,7 +32,7 @@ const QuestionForm: (props: IProps) => React.JSX.Element = (props: IProps) => {
             <Input label="Énoncé" value={question.name} error={props.error}
                    onChange={(name) => props.onChange({...question, name})}/>
             <div className={"flex flex-col gap-3"}>
-                <p className={"text-sm font-normal text-[#5F566F]"}>{scored ? "Remplis les trois choix et coche la bonne réponse." : "Remplis les trois choix."}</p>
+                <p className={"text-sm font-normal text-[#5F566F]"}>{scored ? "Remplissez les trois choix et cochez la bonne réponse." : "Remplissez les trois choix."}</p>
                 {props.correctError &&
                     <p className={"flex items-center gap-1 text-sm font-normal text-[#AF2429]"}>
                         <Icon name="alert" size={16}/>

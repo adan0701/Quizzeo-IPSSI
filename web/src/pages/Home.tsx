@@ -16,9 +16,9 @@ const Home: () => React.JSX.Element = () => {
         <>
             <section className={"lg:py-8 flex items-center gap-20"}>
                 <div className={"grow flex flex-col sm:items-start gap-6"}>
-                    <h1 className={"font-bold text-[40px]/12 lg:text-[56px]/16"}>Réponds à un quiz, découvre ton score</h1>
+                    <h1 className={"font-bold text-[40px]/12 lg:text-[56px]/16"}>Répondez à un quiz, découvrez votre score</h1>
                     <p className={"text-lg font-normal text-[#5F566F]"}>
-                        Choisis un quiz de cinq questions ou crée le tien et partage son lien.
+                        Choisissez un quiz de cinq questions ou créez le vôtre et partagez son lien.
                     </p>
                     <RedButton name="Créer un quiz" icon="plus" onClick={() => navigate(ROUTES.CREATE_QUIZ)}/>
                 </div>
@@ -33,7 +33,7 @@ const Home: () => React.JSX.Element = () => {
             </section>
 
             {user && <QuizList key={user.id} user={user}/>}
-            {user === null && <Alert type="info" name="Tu n'es pas connecté" message="Connecte-toi pour retrouver tes quiz."/>}
+            {user === null && <Alert type="info" name="Vous n'êtes pas connecté" message="Connectez-vous pour retrouver vos quiz."/>}
         </>
     )
 }

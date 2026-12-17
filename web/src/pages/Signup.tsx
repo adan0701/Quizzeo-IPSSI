@@ -49,7 +49,7 @@ const Signup: () => React.JSX.Element = () => {
     const errors = {
         first_name: form.first_name.trim() === "" ? "Ce champ est obligatoire." : undefined,
         last_name: form.last_name.trim() === "" ? "Ce champ est obligatoire." : undefined,
-        email: !/^\S+@\S+\.\S+$/.test(form.email.trim()) ? "Saisis une adresse e-mail valide." : undefined,
+        email: !/^\S+@\S+\.\S+$/.test(form.email.trim()) ? "Saisissez une adresse e-mail valide." : undefined,
         password: form.password === "" ? "Ce champ est obligatoire."
             : form.password.length < 8 ? "8 caractères minimum."
             : new TextEncoder().encode(form.password).length > 72 ? "72 caractères maximum." : undefined,
@@ -122,7 +122,7 @@ const Signup: () => React.JSX.Element = () => {
                     <div className={"grid sm:grid-cols-2 gap-5"}>
                         <Input label="Mot de passe" type="password" value={form.password} onChange={set("password")}
                                help="8 caractères minimum." error={shown("password")}/>
-                        <Input label="Confirme le mot de passe" type="password" value={form.confirmation}
+                        <Input label="Confirmez le mot de passe" type="password" value={form.confirmation}
                                onChange={set("confirmation")} error={shown("confirmation")}/>
                     </div>
 

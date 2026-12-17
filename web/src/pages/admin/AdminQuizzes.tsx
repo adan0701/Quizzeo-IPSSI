@@ -12,7 +12,7 @@ const AdminQuizzes: () => React.JSX.Element = () => {
 
     return (
         <>
-            <PageTitle name="Quiz" description="Active ou désactive un quiz. Un quiz désactivé reste visible par son propriétaire."/>
+            <PageTitle name="Quiz" description="Activez ou désactivez un quiz. Un quiz désactivé reste visible par son propriétaire."/>
 
             <AdminAccess type="quiz" onChange={list.setActive}>
                 {(toggle) => list.items.length > 0 &&
