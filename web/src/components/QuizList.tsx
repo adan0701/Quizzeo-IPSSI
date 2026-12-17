@@ -49,7 +49,6 @@ const QuizList: (props: IProps) => React.JSX.Element = (props: IProps) => {
     const [page, setPage] = useState(1);
     const [pages, setPages] = useState<Record<number, IItem[]>>({});
     const [error, setError] = useState("");
-    // incrémenté par "Réessayer" pour relancer le chargement de la page en échec
     const [retry, setRetry] = useState(0);
 
     useEffect(() => {
