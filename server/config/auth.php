@@ -12,6 +12,11 @@ function startSession() {
 }
 
 function requireLogin(PDO $pdo) {
+
+    if (!isset($_COOKIE[session_name()])) {
+        respondError('Connexion requise.', 401);
+    }
+
     startSession();
 
     if (!isset($_SESSION['user_id'])) {
