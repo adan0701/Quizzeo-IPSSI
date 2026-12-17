@@ -8,7 +8,7 @@ import Question from "../components/Question.tsx";
 import RedButton from "../components/RedButton.tsx";
 import TextArea from "../components/TextArea.tsx";
 import TextButton from "../components/TextButton.tsx";
-import {type ApiError, getQuiz, type IPlayQuiz, submitQuiz} from "../utils/api.ts";
+import {ApiError, getQuiz, type IPlayQuiz, submitQuiz} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
 import QuizNotFound from "./QuizNotFound.tsx";
 import QuizUnavailable from "./QuizUnavailable.tsx";
@@ -31,6 +31,10 @@ const Quiz: () => React.JSX.Element = () => {
     }, [token, refreshUser]);
 
     const handleSubmit = async () => {
+        if (quiz?.questions.some((question) => !answers[question.id]?.trim())) {
+            setError(new ApiError("Répondez à toutes les questions avant d'envoyer.", 400));
+            return;
+        }
         setSending(true);
         setError(undefined);
         try {
@@ -76,8 +80,8 @@ const Quiz: () => React.JSX.Element = () => {
 
             {quiz && <>
                 <PageTitle name={quiz.title} description={scored
-                    ? `${count} question${count > 1 ? "s" : ""}, une seule bonne réponse à chaque fois. Une question laissée vide vaut zéro.`
-                    : "Votre nom sera visible avec vos réponses."}/>
+                    ? `${count} question${count > 1 ? "s" : ""}, une seule bonne réponse à chaque fois. Répondez à toutes les questions.`
+                    : "Répondez à toutes les questions. Votre nom sera visible avec vos réponses."}/>
 
                 {quiz.questions.map((question, index) => {
                     const answer = answers[question.id] ?? "";

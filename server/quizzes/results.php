@@ -14,7 +14,7 @@ if($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
     $statement = $pdo->prepare(
-            "SELECT users.first_name, users.last_name, attempts.score, attempts.created_at AS answered_at
+        "SELECT users.first_name, users.last_name, attempts.score, attempts.created_at AS answered_at
         FROM attempts
         JOIN users ON users.id = attempts.user_id
         WHERE attempts.quiz_id = :quiz_id
