@@ -20,7 +20,7 @@ const Home: () => React.JSX.Element = () => {
                     <p className={"text-lg font-normal text-[#5F566F]"}>
                         Choisis un quiz de cinq questions ou crée le tien et partage son lien.
                     </p>
-                    <RedButton name="Créer un quiz" icon="plus" onClick={() => navigate(ROUTES.EDIT_QUIZ)}/>
+                    <RedButton name="Créer un quiz" icon="plus" onClick={() => navigate(ROUTES.CREATE_QUIZ)}/>
                 </div>
 
                 <div inert className={"hidden xl:block relative w-130 shrink-0"}>

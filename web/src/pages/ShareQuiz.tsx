@@ -1,15 +1,18 @@
-import { useState } from "react";
-import { generatePath, useNavigate, useParams } from "react-router";
+import {useState} from "react";
+import {generatePath, useLocation, useNavigate, useParams} from "react-router";
+import Alert from "../components/Alert.tsx";
+import Input from "../components/Input.tsx";
 import RedButton from "../components/RedButton.tsx";
-import { ROUTES } from "../utils/constants.ts";
 import TextButton from "../components/TextButton.tsx";
-import TextArea from "../components/TextArea.tsx";
+import {ROUTES} from "../utils/constants.ts";
 
 const ShareQuiz: () => React.JSX.Element = () => {
     const navigate = useNavigate();
-    const { token = "" } = useParams();
+    const location = useLocation();
+    const {token = ""} = useParams();
     const [copyLabel, setCopyLabel] = useState("Copier le lien");
-    const link = window.location.origin + generatePath(ROUTES.QUIZ, { token });
+    const link = window.location.origin + generatePath(ROUTES.QUIZ, {token});
+    const saved = (location.state as { saved?: boolean } | null)?.saved === true;
 
     const copyLink = async () => {
         try {
@@ -20,24 +23,23 @@ const ShareQuiz: () => React.JSX.Element = () => {
         }
     };
 
-    return (<>
-        <div className="flex justify-center px-4 py-16">
-            <section className="w-full max-w-200 rounded-3xl border-2 border-[#F00] bg-white p-8 shadow-[4px_4px_0_#FFA07A]">
-                <h1 className="font-bold text-[28px]/10 lg:text-[36px]/12">Partage ton quiz</h1>
-                <p className="mt-3 mb-6 text-lg font-normal text-[#5F566F]">
-                    Toute personne qui a ce lien peut y répondre.
-                </p>
-                    <TextArea label="Lien du quiz" value={link} onChange={() => { }} />
-                <div className="flex flex-wrap items-center gap-3 mt-6">
-                    <RedButton name={copyLabel} onClick={copyLink} icon={"chevronDown"} />
-                    <TextButton name="Voir le catalogue" onClick={() => navigate(ROUTES.HOME)} />
+    return (
+        <div className={"w-full max-w-200 mx-auto flex flex-col gap-6"}>
+            {saved && <Alert type="success" name="Ton quiz est enregistré" message="Il est aussi visible dans le catalogue."/>}
+
+            <section className={"w-full p-6 lg:p-10 flex flex-col gap-6 bg-white border-2 border-[#F05A5B] rounded-[20px] shadow-[6px_6px_0_#FACDCD]"}>
+                <div className={"flex flex-col gap-2"}>
+                    <h1 className={"font-bold text-[28px]/10 lg:text-[40px]/12"}>Partage ton quiz</h1>
+                    <p className={"text-lg font-normal text-[#5F566F]"}>Toute personne qui a ce lien peut y répondre.</p>
+                </div>
+                <Input label="Lien du quiz" value={link} readOnly/>
+                <div className={"flex flex-wrap items-center gap-4"}>
+                    <RedButton name={copyLabel} icon="copy" onClick={copyLink}/>
+                    <TextButton name="Voir le catalogue" onClick={() => navigate(ROUTES.HOME)}/>
                 </div>
             </section>
         </div>
-
-    </>)
-
-
+    )
 }
 
-export default ShareQuiz;
+export default ShareQuiz
