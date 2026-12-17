@@ -6,6 +6,7 @@ export const ROUTES = {
   SHARE_QUIZ: '/share/:token',
   QUIZ: '/quiz/:token',
   QUIZ_NOT_FOUND: '/408',
+  EDIT_QUIZ: '/quiz/edit',
   SCORE_HISTORY: '/score-history',
   ADMIN_USERS: '/admin/users',
   ADMIN_QUIZZES: '/admin/quizzes',
