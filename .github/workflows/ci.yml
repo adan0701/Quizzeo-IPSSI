@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Front (lint et build)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Installer les dependances
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build
+        run: bun run build
+
+  server:
+    name: Back PHP ${{ matrix.php }} (syntaxe, schema et test de bout en bout)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4", "8.5"]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: quizzeo
+          POSTGRES_PASSWORD: quizzeo
+          POSTGRES_DB: quizzeo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: quizzeo
+      DB_USER: quizzeo
+      DB_PASSWORD: quizzeo
+      PGPASSWORD: quizzeo
+      CAPTCHA_SEED: ci-seed
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_pgsql, mbstring
+          coverage: none
+          tools: none
+
+      - name: Verifier la syntaxe PHP
+        run: find server -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Appliquer le schema deux fois
+        run: |
+          for run in 1 2; do
+            psql -h 127.0.0.1 -U quizzeo -d quizzeo -v ON_ERROR_STOP=1 -q -f server/config/schema.sql
+          done
+
+      - name: Demarrer le back
+        run: |
+          php -S 127.0.0.1:8000 -t server > php.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            curl -s -o /dev/null http://127.0.0.1:8000/ && exit 0
+            sleep 0.5
+          done
+          exit 1
+
+      - name: Test de bout en bout
+        run: bash .github/scripts/smoke-test.sh http://127.0.0.1:8000
+
+      - name: Logs PHP
+        if: failure()
+        run: cat php.log
