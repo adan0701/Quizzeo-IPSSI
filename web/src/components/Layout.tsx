@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 import {Outlet, useLocation, useNavigate} from "react-router";
 import {ApiError, getProfile, type IUser, logout} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
@@ -25,7 +25,7 @@ const Layout: () => React.JSX.Element = () => {
     const [user, setUser] = useState<IUser | null>();
     const [error, setError] = useState("");
 
-    const refreshUser = async () => {
+    const refreshUser = useCallback(async () => {
         try {
             setUser(await getProfile());
             setError("");
@@ -33,7 +33,7 @@ const Layout: () => React.JSX.Element = () => {
             if ((e as ApiError).status === 401) setUser(null);
             else setError((e as ApiError).message);
         }
-    };
+    }, []);
 
     useEffect(() => {
         getProfile().then(setUser).catch((e: ApiError) => {
