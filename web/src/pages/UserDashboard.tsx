@@ -1,12 +1,18 @@
-import { useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate, useOutletContext } from "react-router";
 import RedButton from "../components/RedButton.tsx";
 import PurpleButton from "../components/PurpleButton.tsx";
 import { ROUTES } from "../utils/constants.ts";
 import Table from "../components/Table.tsx";
 import { useState } from "react";
+import type { IRedirectState } from "../utils/redirect.ts";
+import type { ILayoutContext } from "../components/Layout.tsx";
 
-const UserQuizDashboard: () => React.JSX.Element = () => {
+const UserDashboard: () => React.JSX.Element = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { user } = useOutletContext<ILayoutContext>();
+    if (user === null) return <Navigate to={ROUTES.LOGIN} replace state={{ from: location.pathname } satisfies IRedirectState} />;
+
     const [copyLabel, setCopyLabel] = useState("Copier le lien");
 
     const link = "https://lienduquiz";
@@ -30,7 +36,7 @@ const UserQuizDashboard: () => React.JSX.Element = () => {
         <section className="flex flex-wrap gap-4">
             <Table columns={["Quiz", "Statut", "Réponses", "Action"]} rows={[
                 ["Nom du quiz", "include component here", "6", <PurpleButton name="Voir les notes" onClick={() => navigate(ROUTES.SCORE_HISTORY)} />,],
-                ["Nom du quiz", "include component here", "12", <PurpleButton name={copyLabel} onClick={copyLink} />,],
+                ["Nom du quiz", "include component here", "12", <PurpleButton name="Copier le lien" onClick={copyLink} />,],
                 ["Nom du quiz", "include component here", "0", <PurpleButton name="Continuer" onClick={() => navigate(ROUTES.CREATE_QUIZ)} />,],
                 ["Nom du quiz", "include component here", "3", <PurpleButton name="Voir le quiz" onClick={() => navigate(ROUTES.QUIZ)} />,],
             ]} />
@@ -39,4 +45,4 @@ const UserQuizDashboard: () => React.JSX.Element = () => {
 }
 
 
-export default UserQuizDashboard;
+export default UserDashboard;
