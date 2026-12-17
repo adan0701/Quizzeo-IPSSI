@@ -54,6 +54,12 @@ CREATE TABLE IF NOT EXISTS answers (
     CHECK (num_nonnulls(choice_id, free_text) = 1)
 );
 
+CREATE TABLE IF NOT EXISTS login_attempts (
+    mail TEXT NOT NULL,
+    ip_address VARCHAR(45) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE UNIQUE INDEX IF NOT EXISTS users_single_admin ON users (role) WHERE role = 'admin';
 
 CREATE UNIQUE INDEX IF NOT EXISTS choices_one_correct ON choices (question_id) WHERE is_correct;

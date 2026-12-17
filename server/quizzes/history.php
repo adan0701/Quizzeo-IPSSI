@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config/auth.php';
 
 $user = requireRole($pdo, [Role::USER]);
 
-$page = max(1, (int) ($_GET['page'] ?? 1));
+$page = getPage();
 $offset = ($page - 1) * 20;
 
 $statement = $pdo->prepare(

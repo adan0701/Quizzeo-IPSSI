@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../config/auth.php';
 requireRole($pdo, [Role::ADMIN]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $page = getPage();
     $offset = ($page - 1) * 20;
 
     $users = $pdo->query(
