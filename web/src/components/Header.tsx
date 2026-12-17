@@ -38,7 +38,7 @@ const Header: (props: IProps) => React.JSX.Element = (props: IProps) => {
         <header className={"px-5 lg:px-20 py-3 lg:py-4 flex items-center justify-between gap-12 bg-white border-b border-[#E5E1ED]"}>
             {logoLink}
 
-            <nav className={"hidden lg:flex items-center gap-2"}>
+            <nav className={"hidden lg:flex items-center gap-2 whitespace-nowrap"}>
                 {props.links.map((link) =>
                     <NavLink key={link.to} to={link.to} end
                              className={({isActive}) => `px-3 py-2 text-base border-b-3 transition-colors duration-150 ${isActive

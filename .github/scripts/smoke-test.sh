@@ -71,8 +71,9 @@ echo "ok - impossible de repondre deux fois"
 
 call school 200 /quizzes/status.php -d "quiz_id=$QUIZ_ID" -d status=finished >/dev/null
 RESULTS=$(call school 200 "/quizzes/results.php?quiz_id=$QUIZ_ID")
-expect "resultats du quiz" "$(jq -c '[(.participants | length), .total_points]' <<<"$RESULTS")" "[1,2]"
-expect "historique du joueur" "$(call player 200 '/quizzes/history.php?page=1' | jq -r '.quizzes[0].score')" 2
+expect "resultats du quiz" "$(jq -c '[.title, (.participants | length), .total_points, (.participants[0].answered_at | length > 0)]' <<<"$RESULTS")" '["Smoke",1,2,true]'
+expect "questions du quiz" "$(call school 200 "/quizzes/questions.php?quiz_id=$QUIZ_ID" | jq -c '[.title, .status, .is_active, (.questions | length), (.link_token | length)]')" '["Smoke","finished",true,1,32]'
+expect "historique du joueur" "$(call player 200 '/quizzes/history.php?page=1' | jq -c '.quizzes[0] | [.score, .total_points, (.owner_first_name | length > 0)]')" "[2,2,true]"
 
 call player 200 /users/logout/logout.php -X POST >/dev/null
 call player 401 /users/profile/profile.php >/dev/null

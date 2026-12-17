@@ -10,13 +10,14 @@ import Quiz from "./pages/Quiz.tsx";
 import QuizNotFound from "./pages/QuizNotFound.tsx";
 import ShareQuiz from "./pages/ShareQuiz.tsx";
 import CreateQuiz from "./pages/CreateQuiz.tsx";
-import ScoreHistory from "./pages/ScoreHistory.tsx";
-import UserDashboard from "./pages/UserDashboard.tsx";
+import MyAnswers from "./pages/MyAnswers.tsx";
+import MyQuizzes from "./pages/MyQuizzes.tsx";
+import QuizEditor from "./pages/QuizEditor.tsx";
+import QuizResults from "./pages/QuizResults.tsx";
+import Profile from "./pages/Profile.tsx";
 import AdminGuard from "./components/AdminGuard.tsx";
 import AdminUsers from "./pages/admin/AdminUsers.tsx";
 import AdminQuizzes from "./pages/admin/AdminQuizzes.tsx";
-import SchoolNotes from "./pages/SchoolNotes.tsx";
-import DeactivatedQuiz from "./pages/DeactivatedQuiz.tsx";
 
 function App() {
   return (
@@ -32,14 +33,15 @@ function App() {
             <Route path={ROUTES.QUIZ_NOT_FOUND} element={<QuizNotFound />} />
             <Route path={ROUTES.SHARE_QUIZ} element={<ShareQuiz />} />
             <Route path={ROUTES.CREATE_QUIZ} element={<CreateQuiz />} />
-            <Route path={ROUTES.SCORE_HISTORY} element={<ScoreHistory />} />
-            <Route path={ROUTES.DASHBOARD_QUIZ} element={<UserDashboard />} />
-            <Route path={ROUTES.DEACTIVATED_QUIZ} element={<DeactivatedQuiz />} />
+            <Route path={ROUTES.MY_QUIZZES} element={<MyQuizzes />} />
+            <Route path={ROUTES.QUIZ_EDITOR} element={<QuizEditor />} />
+            <Route path={ROUTES.QUIZ_RESULTS} element={<QuizResults />} />
+            <Route path={ROUTES.MY_ANSWERS} element={<MyAnswers />} />
+            <Route path={ROUTES.PROFILE} element={<Profile />} />
             <Route element={<AdminGuard />}>
               <Route path={ROUTES.ADMIN_USERS} element={<AdminUsers />} />
               <Route path={ROUTES.ADMIN_QUIZZES} element={<AdminQuizzes />} />
             </Route>
-            <Route path={ROUTES.SCHOOL_NOTES} element={<SchoolNotes />} />
           </Route>
         </Routes>
       </BrowserRouter>

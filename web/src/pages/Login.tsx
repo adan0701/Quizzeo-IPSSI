@@ -7,7 +7,7 @@ import RedButton from "../components/RedButton.tsx";
 import TextButton from "../components/TextButton.tsx";
 import {type ApiError, login} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
-import {getRedirect} from "../utils/redirect.ts";
+import {getHomeRoute, getRedirect} from "../utils/redirect.ts";
 
 const Login: () => React.JSX.Element = () => {
     const navigate = useNavigate();
@@ -20,7 +20,7 @@ const Login: () => React.JSX.Element = () => {
     const [error, setError] = useState<ApiError>();
     const [sending, setSending] = useState(false);
 
-    if (user) return <Navigate to={redirect} replace/>;
+    if (user) return <Navigate to={redirect ?? getHomeRoute(user)} replace/>;
 
     const required = (value: string) => submitted && value.trim() === "" ? "Ce champ est obligatoire." : undefined;
 
@@ -34,7 +34,8 @@ const Login: () => React.JSX.Element = () => {
         try {
             await login(email, password);
             await refreshUser();
-            navigate(redirect, {replace: true});
+            if (redirect) navigate(redirect, {replace: true});
+            else setSending(false);
         } catch (e) {
             setError(e as ApiError);
             setSending(false);

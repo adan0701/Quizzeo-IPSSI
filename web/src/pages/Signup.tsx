@@ -10,7 +10,7 @@ import RoleCard from "../components/RoleCard.tsx";
 import TextButton from "../components/TextButton.tsx";
 import {type ApiError, getCaptcha, login, register, type Role} from "../utils/api.ts";
 import {ROUTES} from "../utils/constants.ts";
-import {getRedirect} from "../utils/redirect.ts";
+import {getHomeRoute, getRedirect} from "../utils/redirect.ts";
 
 const ROLES: { role: Exclude<Role, "admin">, name: string, detail: string, icon: IconName }[] = [
     {role: "school", name: "École", detail: "Quiz notés", icon: "school"},
@@ -42,7 +42,7 @@ const Signup: () => React.JSX.Element = () => {
         };
     }, [captchaKey]);
 
-    if (user) return <Navigate to={redirect} replace/>;
+    if (user) return <Navigate to={redirect ?? getHomeRoute(user)} replace/>;
 
     const set = (field: keyof typeof form) => (value: string) => setForm({...form, [field]: value});
 
@@ -91,7 +91,8 @@ const Signup: () => React.JSX.Element = () => {
         try {
             await login(form.email, form.password);
             await refreshUser();
-            navigate(redirect, {replace: true});
+            if (redirect) navigate(redirect, {replace: true});
+            else setSending(false);
         } catch {
             navigate(ROUTES.LOGIN, {state: location.state});
         }

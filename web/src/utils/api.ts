@@ -1,5 +1,6 @@
 export type Role = "user" | "school" | "enterprise" | "admin";
 export type QuizStatus = "draft" | "launched" | "finished";
+export type QuestionType = "qcm" | "free";
 
 export interface IUser {
     id: number,
@@ -25,12 +26,71 @@ export interface IAnsweredQuiz {
     status: QuizStatus,
     score: number | null,
     answered_at: string,
+    owner_first_name: string,
+    owner_last_name: string,
+    total_points: number | null,
+}
+
+export interface IEditorQuestion {
+    id: number,
+    label: string,
+    type: QuestionType,
+    points: number | null,
+    choices: { id: number, label: string, is_correct: boolean }[],
+}
+
+export interface IEditorQuiz {
+    title: string,
+    status: QuizStatus,
+    is_active: boolean,
+    link_token: string,
+    questions: IEditorQuestion[],
+}
+
+export interface INewQuestion {
+    label: string,
+    type: QuestionType,
+    choices: string[],
+    correct: number | null,
+    points: number | null,
+}
+
+export interface IParticipant {
+    first_name: string,
+    last_name: string,
+    score: number | null,
+    answered_at: string,
+}
+
+export interface IChoiceResult {
+    question_id: number,
+    question_label: string,
+    choice_id: number,
+    choice_label: string,
+    answers_count: number,
+    percentage: number,
+}
+
+export interface IFreeAnswer {
+    question_id: number,
+    question_label: string,
+    free_text: string,
+    first_name: string,
+    last_name: string,
+}
+
+export interface IResults {
+    title: string,
+    participants: IParticipant[],
+    total_points?: number,
+    choices?: IChoiceResult[],
+    free_answers?: IFreeAnswer[],
 }
 
 export interface IPlayQuestion {
     id: number,
     label: string,
-    type: "qcm" | "free",
+    type: QuestionType,
     points: number | null,
     choices: { id: number, label: string }[],
 }
@@ -141,14 +201,27 @@ export const setAccess = (type: "user" | "quiz", id: number, isActive: boolean) 
 
 export const createQuiz = (title: string) => request<{ id: number }>("/quizzes/create.php", {title});
 
-export const addQuestion = (quizId: number, label: string, choices: string[], correct: number | null) =>
+export const addQuestion = (quizId: number, question: INewQuestion) =>
     request<{ id: number }>("/quizzes/questions.php", {
         quiz_id: String(quizId),
-        label,
-        type: "qcm",
-        ...Object.fromEntries(choices.map((choice, index) => [`choices[${index}]`, choice])),
-        ...(correct === null ? {} : {points: "1", correct_choice: String(correct)}),
+        label: question.label,
+        type: question.type,
+        ...(question.type === "qcm" ? Object.fromEntries(question.choices.map((choice, index) => [`choices[${index}]`, choice])) : {}),
+        ...(question.points === null ? {} : {points: String(question.points)}),
+        ...(question.correct === null ? {} : {correct_choice: String(question.correct)}),
     });
+
+export const getEditorQuiz = (quizId: number) => request<IEditorQuiz>(`/quizzes/questions.php?quiz_id=${quizId}`);
+
+export const getResults = (quizId: number) => request<IResults>(`/quizzes/results.php?quiz_id=${quizId}`);
+
+export const updateProfile = (form: {
+    email: string,
+    first_name: string,
+    last_name: string,
+    current_password: string,
+    new_password: string,
+}) => request<{ message: string }>("/users/profile/profile.php", form);
 
 export const setQuizStatus = (quizId: number, status: Exclude<QuizStatus, "draft">) =>
     request<{ status: QuizStatus }>("/quizzes/status.php", {quiz_id: String(quizId), status});

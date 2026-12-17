@@ -8,7 +8,7 @@ $user = requireRole($pdo, [Role::SCHOOL, Role::ENTERPRISE]);
 if($_SERVER['REQUEST_METHOD'] === 'GET') {
 
     $quizId = (int) ($_GET['quiz_id'] ?? 0);
-    requireOwnedQuiz($pdo, $quizId, $user['id']);
+    $quiz = requireOwnedQuiz($pdo, $quizId, $user['id']);
 
     $statement = $pdo->prepare(
         'SELECT id, label, type, points 
@@ -47,7 +47,13 @@ if($_SERVER['REQUEST_METHOD'] === 'GET') {
         $questions[$index]['choices'] = $choicesByQuestion[$question['id']] ?? [];
     }
 
-    respond(['questions' => $questions]);
+    respond([
+        'title' => $quiz['title'],
+        'status' => $quiz['status'],
+        'is_active' => $quiz['is_active'],
+        'link_token' => $quiz['link_token'],
+        'questions' => $questions,
+    ]);
 
 }
 
