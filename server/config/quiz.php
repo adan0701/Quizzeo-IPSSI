@@ -18,7 +18,7 @@ function requireOwnedQuiz(PDO $pdo, $quizId, $userId) {
 }
 
 function requireOpenQuiz($pdo, $token, $userId) {
-    if (!is_string($token)) {
+    if (!isValidText($token)) {
         respondError('Quiz introuvable.', 404);
     }
 

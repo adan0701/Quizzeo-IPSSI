@@ -92,7 +92,7 @@ $choiceStatement = $pdo->prepare(
 foreach ($questions as $question) {
     $answer = $answers[$question['id']] ?? '';
 
-    if (!is_string($answer) || trim($answer) === '' ) {
+    if (!isValidText($answer) || trim($answer) === '' ) {
         respondError('Toutes les questions doivent être répondues.', 400);
     }
 

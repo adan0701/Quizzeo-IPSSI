@@ -97,7 +97,7 @@ if($type === 'qcm') {
     }
     $choices = array_values($choices);
     foreach ($choices as $index => $choice) {
-        if (!is_string($choice) || trim($choice) === "" || mb_strlen($choice) > 255) {
+        if (!isValidText($choice) || trim($choice) === "" || mb_strlen($choice) > 255) {
             respondError('Le choix ' . ($index + 1) . ' est invalide.', 400);
         }
     }

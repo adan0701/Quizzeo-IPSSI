@@ -6,8 +6,15 @@ function requirePost() {
     }
 }
 
+function isValidText($value) {
+    return is_string($value) && mb_check_encoding($value, 'UTF-8') && !str_contains($value, "\0");
+}
+
 function getPostText($name) {
     $value = $_POST[$name] ?? '';
+    if (!isValidText($value)) {
+        respondError("Le texte contient des caractères invalides.", 400);
+    }
 
     return is_string($value) ? $value : '';
 }
@@ -22,4 +29,8 @@ function isValidName($name) {
 
 function isValidPassword($password) {
     return $password !== '' && strlen($password) <= 72 && !str_contains($password, "\0");
+}
+
+function getPage() {
+    return min(max(1, (int) ($_GET['page'] ?? 1)), 100000);
 }
