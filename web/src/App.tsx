@@ -10,6 +10,7 @@ import Quiz from "./pages/Quiz.tsx";
 import QuizNotFound from "./pages/QuizNotFound.tsx";
 import ShareQuiz from "./pages/ShareQuiz.tsx";
 import ScoreHistory from "./pages/ScoreHistory.tsx";
+import UserQuizDashboard from "./pages/UserQuizDashboard.tsx";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
             <Route path={ROUTES.QUIZ_NOT_FOUND} element={<QuizNotFound />} />
             <Route path={ROUTES.SHARE_QUIZ} element={<ShareQuiz />} />
             <Route path={ROUTES.SCORE_HISTORY} element={<ScoreHistory />} />
+            <Route path={ROUTES.DASHBOARD_QUIZ} element={<UserQuizDashboard />} />
           </Route>
         </Routes>
       </BrowserRouter>
