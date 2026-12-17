@@ -12,11 +12,6 @@ const EnterpriseDashboard: () => React.JSX.Element = () => {
     const { user } = useOutletContext<ILayoutContext>();
     if (user === null) return <Navigate to={ROUTES.LOGIN} replace state={{ from: location.pathname } satisfies IRedirectState} />;
 
-    const link = "https://lienduquiz";
-    const copyLink = async () => {
-        await navigator.clipboard.writeText(link);
-    };
-
     return (<>
         <h1 className="font-bold text-[28px]/10 lg:text-[36px]/12">Mes questionnaires</h1>
         <section className="flex flex-wrap items-start justify-between gap-4 mb-0">
