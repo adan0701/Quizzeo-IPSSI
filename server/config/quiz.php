@@ -18,13 +18,14 @@ function requireOwnedQuiz(PDO $pdo, $quizId, $userId) {
 }
 
 function requireOpenQuiz($pdo, $token, $userId) {
-    if (!is_string($token)) {
+    if (!isValidText($token)) {
         respondError('Quiz introuvable.', 404);
     }
 
     $statement = $pdo->prepare(
-        'SELECT id, title, status, is_active
+        'SELECT quizzes.id, quizzes.title, quizzes.status, quizzes.is_active, users.is_active AS owner_is_active
         FROM quizzes 
+        JOIN users ON quizzes.owner_id = users.id
         WHERE link_token = :token'
     );
     $statement->execute([
@@ -36,7 +37,7 @@ function requireOpenQuiz($pdo, $token, $userId) {
         respondError('Quiz introuvable.', 404);
     }
 
-    if(!$quiz['is_active'] || $quiz['status'] === 'finished') {
+    if(!$quiz['is_active'] || $quiz['status'] === 'finished' || !$quiz['owner_is_active']) {
         respondError('Ce quiz n\'est plus disponible.', 403);
     }
 

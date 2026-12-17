@@ -39,12 +39,19 @@ $statement = $pdo->prepare(
      VALUES (:email, :first_name, :last_name, :password, :role)'
 );
 
-$statement->execute([
-    'email' => $email,
-    'first_name' => $firstName,
-    'last_name' => $lastName,
-    'password' => password_hash($password, PASSWORD_DEFAULT),
-    'role' => $role,
-]);
+try {
+    $statement->execute([
+        'email' => $email,
+        'first_name' => $firstName,
+        'last_name' => $lastName,
+        'password' => password_hash($password, PASSWORD_DEFAULT),
+        'role' => $role,
+    ]);
+} catch (PDOException $e) {
+    if ($e->getCode() === '23505') {
+        respondError('Cette adresse mail est déjà utilisée.', 409);
+    }
+    throw $e;
+}
 
 respond(['message' => 'Compte créé.'], 201);

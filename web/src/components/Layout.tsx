@@ -12,6 +12,11 @@ const LINKS = [
     {name: "Créer un quiz", to: ROUTES.CREATE_QUIZ},
 ];
 
+const ADMIN_LINKS = [
+    {name: "Utilisateurs", to: ROUTES.ADMIN_USERS},
+    {name: "Quiz", to: ROUTES.ADMIN_QUIZZES},
+];
+
 export interface ILayoutContext {
     user: IUser | null | undefined,
     refreshUser: () => Promise<void>,
@@ -55,7 +60,7 @@ const Layout: () => React.JSX.Element = () => {
 
     return (
         <div className={"min-h-screen flex flex-col bg-[#FBFAFD] text-[#231A35]"}>
-            <Header links={LINKS}
+            <Header links={user?.role === "admin" ? ADMIN_LINKS : LINKS}
                     userName={user ? `${user.first_name} ${user.last_name}` : undefined}
                     onLogout={user ? handleLogout : undefined}
                     onLogin={user === null ? () => navigate(ROUTES.LOGIN, {state: redirectState}) : undefined}

@@ -1,4 +1,4 @@
-import {useNavigate, useOutletContext} from "react-router";
+import {Navigate, useNavigate, useOutletContext} from "react-router";
 import Alert from "../components/Alert.tsx";
 import type {ILayoutContext} from "../components/Layout.tsx";
 import Question from "../components/Question.tsx";
@@ -9,6 +9,8 @@ import {ROUTES} from "../utils/constants.ts";
 const Home: () => React.JSX.Element = () => {
     const navigate = useNavigate();
     const {user} = useOutletContext<ILayoutContext>();
+
+    if (user?.role === "admin") return <Navigate to={ROUTES.ADMIN_USERS} replace/>;
 
     return (
         <>
@@ -30,7 +32,7 @@ const Home: () => React.JSX.Element = () => {
                 </div>
             </section>
 
-            {user && user.role !== "admin" && <QuizList key={user.id} user={user}/>}
+            {user && <QuizList key={user.id} user={user}/>}
             {user === null && <Alert type="info" name="Tu n'es pas connecté" message="Connecte-toi pour retrouver tes quiz."/>}
         </>
     )

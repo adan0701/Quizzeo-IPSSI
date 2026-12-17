@@ -1,0 +1,84 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deployer en production
+    needs: ci
+    runs-on: ubuntu-24.04
+    environment: production
+    env:
+      DOMAIN: ${{ secrets.DOMAIN }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'deploy' }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      RELEASE: /var/www/quizzeo/releases/${{ github.sha }}
+    steps:
+      - name: Verifier les secrets
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          missing=""
+          for name in DOMAIN DEPLOY_HOST SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "Secrets manquants :$missing" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Build du front
+        working-directory: web
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Preparer la version
+        run: |
+          mkdir release
+          cp -r web/dist release/web
+          cp -r server release/server
+          cp .github/scripts/activate.sh release/activate.sh
+
+      - name: Configurer SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Envoyer la version
+        run: rsync -az --delete -e "ssh -p $DEPLOY_PORT" release/ "$DEPLOY_USER@$DEPLOY_HOST:$RELEASE/"
+
+      - name: Mettre en ligne
+        run: ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "bash $RELEASE/activate.sh ${{ github.sha }}"
+
+      - name: Verifier le site
+        run: |
+          site=${DOMAIN#https://}
+          site=${site#http://}
+          bash .github/scripts/health-check.sh "https://${site%/}"

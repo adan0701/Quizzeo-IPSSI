@@ -32,10 +32,21 @@ function requireLogin(PDO $pdo) {
         respondError('Connexion requise.', 401);
     }
 
+    if (($_SESSION['password_hash'] ?? '') !== $user['password']) {
+        unset($_SESSION['user_id']);
+        respondError('Connexion requise.', 401);
+    }
+
     if (!$user['is_active']) {
         unset($_SESSION['user_id']);
         respondError('Votre compte est désactivé.', 401);
     }
+
+    $statement = $pdo->prepare(
+        "UPDATE users SET last_seen_at = now()
+         WHERE id = :id AND (last_seen_at IS NULL OR last_seen_at < now() - interval '1 minute')"
+    );
+    $statement->execute(['id' => $user['id']]);
 
     return $user;
 }

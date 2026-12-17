@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
     last_name VARCHAR(100) NOT NULL
 );
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
+
 CREATE TABLE IF NOT EXISTS quizzes (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     owner_id BIGINT NOT NULL REFERENCES users (id),
@@ -52,6 +54,12 @@ CREATE TABLE IF NOT EXISTS answers (
     PRIMARY KEY (attempt_id, question_id),
     FOREIGN KEY (choice_id, question_id) REFERENCES choices (id, question_id),
     CHECK (num_nonnulls(choice_id, free_text) = 1)
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    mail TEXT NOT NULL,
+    ip_address VARCHAR(45) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS users_single_admin ON users (role) WHERE role = 'admin';
