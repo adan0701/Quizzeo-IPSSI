@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import Alert from "../components/Alert.tsx";
+import type { ILayoutContext } from "../components/Layout.tsx";
 import Question from "../components/Question";
 import RedButton from "../components/RedButton";
 import TextArea from "../components/TextArea.tsx";
 import TextButton from "../components/TextButton";
 import { type ApiError, getQuiz, type IPlayQuiz, submitQuiz } from "../utils/api.ts";
 import { ROUTES } from "../utils/constants.ts";
+import type { IRedirectState } from "../utils/redirect.ts";
 import QuizNotFound from "./QuizNotFound.tsx";
 
 const Quiz: React.FC = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { user, refreshUser } = useOutletContext<ILayoutContext>();
     const { token = "" } = useParams();
     const [quiz, setQuiz] = useState<IPlayQuiz>();
     const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -19,8 +23,11 @@ const Quiz: React.FC = () => {
     const [sending, setSending] = useState(false);
 
     useEffect(() => {
-        getQuiz(token).then(setQuiz).catch(setError);
-    }, [token]);
+        getQuiz(token).then(setQuiz).catch((e: ApiError) => {
+            setError(e);
+            if (e.status === 401) refreshUser();
+        });
+    }, [token, refreshUser]);
 
     async function handleSubmit() {
         setSending(true);
@@ -29,11 +36,13 @@ const Quiz: React.FC = () => {
             setResult(await submitQuiz(token, answers));
         } catch (e) {
             setError(e as ApiError);
+            if ((e as ApiError).status === 401) refreshUser();
         }
         setSending(false);
     }
 
     if (error?.status === 404) return <QuizNotFound />;
+    if (error?.status === 401 && user === null) return <Navigate to={ROUTES.LOGIN} replace state={{ from: location.pathname } satisfies IRedirectState} />;
 
     const total = quiz?.questions.reduce((sum, question) => sum + (question.points ?? 0), 0);
 

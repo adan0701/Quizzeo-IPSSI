@@ -69,6 +69,20 @@ export const getProfile = () => request<IUser>("/users/profile/profile.php");
 
 export const logout = () => request<{ message: string }>("/users/logout/logout.php", {});
 
+export const login = (email: string, password: string) =>
+    request<{ id: number, role: Role }>("/users/login/login.php", {email, password});
+
+export const getCaptcha = () => request<{ question: string }>("/users/register/captcha.php");
+
+export const register = (form: {
+    email: string,
+    first_name: string,
+    last_name: string,
+    password: string,
+    role: Exclude<Role, "admin">,
+    captcha: string,
+}) => request<{ message: string }>("/users/register/register.php", form);
+
 export const getOwnedQuizzes = (page: number) =>
     request<{ quizzes: IOwnedQuiz[] }>(`/quizzes/list.php?page=${page}`);
 

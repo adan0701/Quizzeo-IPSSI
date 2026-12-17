@@ -75,12 +75,21 @@ const Header: (props: IProps) => React.JSX.Element = (props: IProps) => {
                             {link.name}
                         </NavLink>)}
                 </nav>
-                {(user || props.onLogin || props.onRegister) &&
+                {(user || props.onLogout || props.onLogin || props.onRegister) &&
                     <div className={"px-5 py-4 flex flex-col gap-3"}>
                         {user}
-                        {props.onLogout && <PurpleButton name="Se déconnecter" onClick={props.onLogout}/>}
-                        {props.onLogin && <PurpleButton name="Se connecter" onClick={props.onLogin}/>}
-                        {props.onRegister && <RedButton name="Créer un compte" onClick={props.onRegister}/>}
+                        {props.onLogout && <PurpleButton name="Se déconnecter" onClick={() => {
+                            closeMenu();
+                            props.onLogout?.();
+                        }}/>}
+                        {props.onLogin && <PurpleButton name="Se connecter" onClick={() => {
+                            closeMenu();
+                            props.onLogin?.();
+                        }}/>}
+                        {props.onRegister && <RedButton name="Créer un compte" onClick={() => {
+                            closeMenu();
+                            props.onRegister?.();
+                        }}/>}
                     </div>}
             </dialog>
         </header>
