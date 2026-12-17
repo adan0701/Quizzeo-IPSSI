@@ -1,5 +1,7 @@
 export const ROUTES = {
   HOME: '/',
+  LOGIN: '/login',
+  SIGNUP: '/signup',
   CREATE_QUIZ: '/create',
   SHARE_QUIZ: '/share/:token',
   QUIZ: '/quiz/:token',
