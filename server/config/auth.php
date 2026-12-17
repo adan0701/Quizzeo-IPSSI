@@ -42,6 +42,12 @@ function requireLogin(PDO $pdo) {
         respondError('Votre compte est désactivé.', 401);
     }
 
+    $statement = $pdo->prepare(
+        "UPDATE users SET last_seen_at = now()
+         WHERE id = :id AND (last_seen_at IS NULL OR last_seen_at < now() - interval '1 minute')"
+    );
+    $statement->execute(['id' => $user['id']]);
+
     return $user;
 }
 

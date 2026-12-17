@@ -69,4 +69,7 @@ session_regenerate_id(true);
 $_SESSION['user_id'] = $user['id'];
 $_SESSION['password_hash'] = $user['password'];
 
+$statement = $pdo->prepare('UPDATE users SET last_seen_at = now() WHERE id = :id');
+$statement->execute(['id' => $user['id']]);
+
 respond(['id' => $user['id'], 'role' => $user['role']]);
